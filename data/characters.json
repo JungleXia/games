@@ -1,0 +1,110 @@
+[
+  {
+    "id": 0,
+    "name": "沈清和",
+    "role": "剑道",
+    "skill": "青云一剑",
+    "description": "青云宗首徒，剑势沉稳，立于阵眼。",
+    "cap": 0.98,
+    "speed": 1,
+    "tint": "#efdba5",
+    "sprite": "char_sword_001",
+    "special": {
+      "cooldown": 5.5,
+      "mode": "追踪",
+      "mult": 1.46,
+      "extra": 0,
+      "effect": "破甲"
+    }
+  },
+  {
+    "id": 1,
+    "name": "林照雪",
+    "role": "五行",
+    "skill": "凝霜诀",
+    "description": "惯用冰系剑诀，可延缓妖魔攻势。",
+    "cap": 1.15,
+    "speed": 1.05,
+    "tint": "#a5e4df",
+    "sprite": "char_sword_002",
+    "special": {
+      "cooldown": 6.8,
+      "mode": "环绕",
+      "mult": 1.15,
+      "extra": 2,
+      "effect": "寒息"
+    }
+  },
+  {
+    "id": 2,
+    "name": "陆红绡",
+    "role": "符箓",
+    "skill": "赤鸾符",
+    "description": "以符引火，剑气可波及妖群。",
+    "cap": 1.06,
+    "speed": 0.95,
+    "tint": "#efb4a0",
+    "sprite": "char_sword_003",
+    "special": {
+      "cooldown": 6.9,
+      "mode": "爆炸",
+      "mult": 1.22,
+      "extra": 2,
+      "effect": "离火"
+    }
+  },
+  {
+    "id": 3,
+    "name": "顾行舟",
+    "role": "佛门",
+    "skill": "金钟护体",
+    "description": "守护同门，周期性恢复山门护盾。",
+    "cap": 0.9,
+    "speed": 0.96,
+    "tint": "#deead4",
+    "sprite": "char_sword_004",
+    "special": {
+      "cooldown": 7.7,
+      "mode": "环绕",
+      "mult": 1.08,
+      "extra": 1,
+      "effect": "护盾"
+    }
+  },
+  {
+    "id": 4,
+    "name": "苏闻莺",
+    "role": "魔道",
+    "skill": "引灵续命",
+    "description": "以灵养剑，剑伤可化为护盾。",
+    "cap": 1,
+    "speed": 1.02,
+    "tint": "#d1b7e7",
+    "sprite": "char_sword_005",
+    "special": {
+      "cooldown": 7.1,
+      "mode": "穿透",
+      "mult": 1.19,
+      "extra": 1,
+      "effect": "引灵"
+    }
+  },
+  {
+    "id": 5,
+    "name": "裴逐星",
+    "role": "空间",
+    "skill": "破虚剑影",
+    "description": "剑来无声，擅长闪身与暴击。",
+    "cap": 1.18,
+    "speed": 1.1,
+    "tint": "#abd2eb",
+    "sprite": "char_sword_006",
+    "special": {
+      "cooldown": 6.2,
+      "mode": "穿透",
+      "mult": 1.32,
+      "extra": 1,
+      "effect": "遁影"
+    }
+  }
+]

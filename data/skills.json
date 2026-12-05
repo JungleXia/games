@@ -1,0 +1,164 @@
+[
+  {
+    "id": "skill-0",
+    "name": "飞剑术",
+    "flow": "剑道",
+    "description": "追踪剑气",
+    "stat": "attack",
+    "value": 0.13,
+    "weight": 4
+  },
+  {
+    "id": "skill-1",
+    "name": "分光诀",
+    "flow": "剑道",
+    "description": "分化剑影",
+    "stat": "speed",
+    "value": 0.09,
+    "weight": 3
+  },
+  {
+    "id": "skill-2",
+    "name": "剑气诀",
+    "flow": "剑道",
+    "description": "凝聚破阵剑气",
+    "stat": "attack",
+    "value": 0.1,
+    "weight": 5
+  },
+  {
+    "id": "skill-3",
+    "name": "烈焰诀",
+    "flow": "五行",
+    "description": "附加烈火伤害",
+    "stat": "attack",
+    "value": 0.13,
+    "weight": 4
+  },
+  {
+    "id": "skill-4",
+    "name": "五行诀",
+    "flow": "五行",
+    "description": "强化元素剑阵",
+    "stat": "formation",
+    "value": 0.09,
+    "weight": 3
+  },
+  {
+    "id": "skill-5",
+    "name": "雷法",
+    "flow": "五行",
+    "description": "强化暴击",
+    "stat": "crit",
+    "value": 0.1,
+    "weight": 5
+  },
+  {
+    "id": "skill-6",
+    "name": "金钟诀",
+    "flow": "佛门",
+    "description": "护盾强度提高",
+    "stat": "guard",
+    "value": 0.13,
+    "weight": 4
+  },
+  {
+    "id": "skill-7",
+    "name": "净心诀",
+    "flow": "佛门",
+    "description": "护阵伤害减免",
+    "stat": "guard",
+    "value": 0.09,
+    "weight": 3
+  },
+  {
+    "id": "skill-8",
+    "name": "莲台诀",
+    "flow": "佛门",
+    "description": "提升御阵强度",
+    "stat": "formation",
+    "value": 0.1,
+    "weight": 5
+  },
+  {
+    "id": "skill-9",
+    "name": "血煞诀",
+    "flow": "魔道",
+    "description": "剑气锋芒更盛",
+    "stat": "attack",
+    "value": 0.13,
+    "weight": 4
+  },
+  {
+    "id": "skill-10",
+    "name": "吸灵诀",
+    "flow": "魔道",
+    "description": "护盾强度提高",
+    "stat": "guard",
+    "value": 0.09,
+    "weight": 3
+  },
+  {
+    "id": "skill-11",
+    "name": "噬影诀",
+    "flow": "魔道",
+    "description": "剑招加快",
+    "stat": "speed",
+    "value": 0.1,
+    "weight": 5
+  },
+  {
+    "id": "skill-12",
+    "name": "阵法诀",
+    "flow": "符箓",
+    "description": "提高阵法伤害",
+    "stat": "formation",
+    "value": 0.13,
+    "weight": 4
+  },
+  {
+    "id": "skill-13",
+    "name": "御剑诀",
+    "flow": "符箓",
+    "description": "灵符加速运剑",
+    "stat": "speed",
+    "value": 0.09,
+    "weight": 3
+  },
+  {
+    "id": "skill-14",
+    "name": "玄印诀",
+    "flow": "符箓",
+    "description": "印符强化防护",
+    "stat": "guard",
+    "value": 0.1,
+    "weight": 5
+  },
+  {
+    "id": "skill-15",
+    "name": "缩地诀",
+    "flow": "空间",
+    "description": "加快出剑速度",
+    "stat": "speed",
+    "value": 0.13,
+    "weight": 4
+  },
+  {
+    "id": "skill-16",
+    "name": "剑遁术",
+    "flow": "空间",
+    "description": "暴击率提升",
+    "stat": "crit",
+    "value": 0.09,
+    "weight": 3
+  },
+  {
+    "id": "skill-17",
+    "name": "虚空诀",
+    "flow": "空间",
+    "description": "暴击率提升",
+    "stat": "crit",
+    "value": 0.1,
+    "weight": 5
+  }
+]

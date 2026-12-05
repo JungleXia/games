@@ -1,0 +1,65 @@
+[
+  {
+    "id": "stones",
+    "name": "灵石",
+    "description": "补给灵石",
+    "effect": 68,
+    "cooldown": 11,
+    "grade": "免费",
+    "icon": "crystal",
+    "tone": "gold"
+  },
+  {
+    "id": "heal",
+    "name": "仙丹",
+    "description": "恢复山门护盾",
+    "effect": 0.32,
+    "cooldown": 13,
+    "grade": "免费",
+    "icon": "potion",
+    "tone": "red"
+  },
+  {
+    "id": "sword",
+    "name": "飞剑",
+    "description": "暂时提高剑伤",
+    "effect": 1.45,
+    "cooldown": 16,
+    "grade": "免费",
+    "icon": "sword",
+    "tone": "jade",
+    "duration": 12
+  },
+  {
+    "id": "flag",
+    "name": "阵旗",
+    "description": "暂时强化阵法",
+    "effect": 1.58,
+    "cooldown": 24,
+    "grade": "模拟高级",
+    "icon": "flag",
+    "tone": "gold",
+    "duration": 12
+  },
+  {
+    "id": "beast",
+    "name": "灵兽",
+    "description": "召唤灵兽助战",
+    "effect": 14,
+    "cooldown": 28,
+    "grade": "模拟高级",
+    "icon": "beast",
+    "tone": "jade",
+    "duration": 14
+  },
+  {
+    "id": "ultimate",
+    "name": "仙剑",
+    "description": "触发万剑归宗",
+    "effect": 2.4,
+    "cooldown": 24,
+    "grade": "模拟高级",
+    "icon": "spark",
+    "tone": "purple"
+  }
+]

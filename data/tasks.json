@@ -1,0 +1,314 @@
+[
+  {
+    "id": "main-1",
+    "name": "初入青云",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 1,
+    "reward": 85
+  },
+  {
+    "id": "main-2",
+    "name": "初露锋芒",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 2,
+    "reward": 109
+  },
+  {
+    "id": "main-3",
+    "name": "雾里传剑",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 3,
+    "reward": 133
+  },
+  {
+    "id": "main-4",
+    "name": "守山之试",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 4,
+    "reward": 157
+  },
+  {
+    "id": "main-5",
+    "name": "云外问道",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 5,
+    "reward": 181
+  },
+  {
+    "id": "main-6",
+    "name": "山门除妖",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 6,
+    "reward": 205
+  },
+  {
+    "id": "main-7",
+    "name": "青云剑鸣",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 7,
+    "reward": 229
+  },
+  {
+    "id": "main-8",
+    "name": "松间逐影",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 8,
+    "reward": 253
+  },
+  {
+    "id": "main-9",
+    "name": "闻钟问剑",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 9,
+    "reward": 277
+  },
+  {
+    "id": "main-10",
+    "name": "寒山访月",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 10,
+    "reward": 301
+  },
+  {
+    "id": "main-11",
+    "name": "夜渡古道",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 11,
+    "reward": 325
+  },
+  {
+    "id": "main-12",
+    "name": "寒月伏妖",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 12,
+    "reward": 349
+  },
+  {
+    "id": "main-13",
+    "name": "刀光照雪",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 13,
+    "reward": 373
+  },
+  {
+    "id": "main-14",
+    "name": "断冰寻路",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 14,
+    "reward": 397
+  },
+  {
+    "id": "main-15",
+    "name": "寒峰决战",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 15,
+    "reward": 421
+  },
+  {
+    "id": "main-16",
+    "name": "清潭听风",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 16,
+    "reward": 445
+  },
+  {
+    "id": "main-17",
+    "name": "残峰寻迹",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 17,
+    "reward": 469
+  },
+  {
+    "id": "main-18",
+    "name": "玉阙破阵",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 18,
+    "reward": 493
+  },
+  {
+    "id": "main-19",
+    "name": "竹海问路",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 19,
+    "reward": 517
+  },
+  {
+    "id": "main-20",
+    "name": "玉泉归心",
+    "category": "主线任务",
+    "metric": "cleared",
+    "goal": 20,
+    "reward": 541
+  },
+  {
+    "id": "ach-1",
+    "name": "斩妖初鸣",
+    "category": "成就任务",
+    "metric": "kills",
+    "goal": 1,
+    "reward": 110
+  },
+  {
+    "id": "ach-2",
+    "name": "山门百斩",
+    "category": "成就任务",
+    "metric": "kills",
+    "goal": 100,
+    "reward": 150
+  },
+  {
+    "id": "ach-3",
+    "name": "剑友成行",
+    "category": "成就任务",
+    "metric": "recruits",
+    "goal": 6,
+    "reward": 190
+  },
+  {
+    "id": "ach-4",
+    "name": "万剑云集",
+    "category": "成就任务",
+    "metric": "recruits",
+    "goal": 30,
+    "reward": 230
+  },
+  {
+    "id": "ach-5",
+    "name": "洞府匠心",
+    "category": "成就任务",
+    "metric": "builds",
+    "goal": 5,
+    "reward": 270
+  },
+  {
+    "id": "ach-6",
+    "name": "魔将落印",
+    "category": "成就任务",
+    "metric": "bosses",
+    "goal": 1,
+    "reward": 310
+  },
+  {
+    "id": "ach-7",
+    "name": "剑镇三魔",
+    "category": "成就任务",
+    "metric": "bosses",
+    "goal": 3,
+    "reward": 350
+  },
+  {
+    "id": "ach-8",
+    "name": "镜照天雷",
+    "category": "成就任务",
+    "metric": "trials",
+    "goal": 1,
+    "reward": 390
+  },
+  {
+    "id": "ach-9",
+    "name": "灵物盈室",
+    "category": "成就任务",
+    "metric": "artifacts",
+    "goal": 3,
+    "reward": 430
+  },
+  {
+    "id": "ach-10",
+    "name": "满室残卷",
+    "category": "成就任务",
+    "metric": "learned",
+    "goal": 6,
+    "reward": 470
+  },
+  {
+    "id": "daily-1",
+    "name": "斩妖巡山",
+    "category": "每日任务",
+    "metric": "kills",
+    "goal": 12,
+    "reward": 110
+  },
+  {
+    "id": "daily-2",
+    "name": "礼遇同门",
+    "category": "每日任务",
+    "metric": "gifts",
+    "goal": 4,
+    "reward": 150
+  },
+  {
+    "id": "daily-3",
+    "name": "广纳剑友",
+    "category": "每日任务",
+    "metric": "recruits",
+    "goal": 3,
+    "reward": 190
+  },
+  {
+    "id": "daily-4",
+    "name": "云海巡战",
+    "category": "每日任务",
+    "metric": "cleared",
+    "goal": 2,
+    "reward": 230
+  },
+  {
+    "id": "daily-5",
+    "name": "洞府修缮",
+    "category": "每日任务",
+    "metric": "builds",
+    "goal": 1,
+    "reward": 270
+  },
+  {
+    "id": "realm-1",
+    "name": "天雷初渡",
+    "category": "境界任务",
+    "metric": "trials",
+    "goal": 1,
+    "reward": 110
+  },
+  {
+    "id": "realm-2",
+    "name": "问鼎金丹",
+    "category": "境界任务",
+    "metric": "trials",
+    "goal": 2,
+    "reward": 150
+  },
+  {
+    "id": "realm-3",
+    "name": "元婴结成",
+    "category": "境界任务",
+    "metric": "trials",
+    "goal": 3,
+    "reward": 190
+  },
+  {
+    "id": "realm-4",
+    "name": "驾临大乘",
+    "category": "境界任务",
+    "metric": "trials",
+    "goal": 7,
+    "reward": 230
+  }
+]

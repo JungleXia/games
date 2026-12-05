@@ -1,0 +1,50 @@
+[
+  {
+    "id": "meditation",
+    "name": "修炼室",
+    "resource": "qi",
+    "rate": 18,
+    "description": "入定周天，积蓄灵气与修为。",
+    "icon": "formation"
+  },
+  {
+    "id": "alchemy",
+    "name": "炼丹房",
+    "resource": "pill-1",
+    "rate": 2,
+    "description": "炉火炼制筑基丹，供境界突破。",
+    "icon": "potion"
+  },
+  {
+    "id": "forge",
+    "name": "炼器阁",
+    "resource": "stone",
+    "rate": 9,
+    "description": "锤炼飞剑，积累强化石。",
+    "icon": "sword"
+  },
+  {
+    "id": "garden",
+    "name": "灵药园",
+    "resource": "herb",
+    "rate": 14,
+    "description": "培育灵药，作为炼丹与交易材料。",
+    "icon": "leaf"
+  },
+  {
+    "id": "spirit",
+    "name": "聚灵阵",
+    "resource": "stones",
+    "rate": 85,
+    "description": "汇聚山川灵脉，凝成灵石。",
+    "icon": "crystal"
+  },
+  {
+    "id": "library",
+    "name": "藏经阁",
+    "resource": "page",
+    "rate": 7,
+    "description": "收录典籍，产出功法残页。",
+    "icon": "book"
+  }
+]

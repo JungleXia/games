@@ -1,0 +1,53 @@
+[
+  {
+    "id": "boss-0",
+    "name": "噬魂魔将",
+    "sprite": "monster_horn_001",
+    "skill": "裂地斩",
+    "story": "魔将自雾中现身，群妖随之攀上山门。",
+    "hp": 1.0,
+    "attack": 1.0,
+    "speed": 0.035,
+    "attackRate": 3.4,
+    "range": 0.53,
+    "drop": "boss",
+    "phases": [
+      0.66,
+      0.32
+    ]
+  },
+  {
+    "id": "boss-1",
+    "name": "沧澜妖龙",
+    "sprite": "boss_dragon_001",
+    "skill": "沧海怒潮",
+    "story": "水脉逆流，沧澜妖龙挣出封印。",
+    "hp": 1.18,
+    "attack": 1.12,
+    "speed": 0.035,
+    "attackRate": 3.4,
+    "range": 0.53,
+    "drop": "boss",
+    "phases": [
+      0.66,
+      0.32
+    ]
+  },
+  {
+    "id": "boss-2",
+    "name": "玄冥魔尊",
+    "sprite": "monster_ink_016",
+    "skill": "玄冥天火",
+    "story": "紫电压境，玄冥魔尊亲临战阵。",
+    "hp": 1.3599999999999999,
+    "attack": 1.24,
+    "speed": 0.035,
+    "attackRate": 3.4,
+    "range": 0.53,
+    "drop": "boss",
+    "phases": [
+      0.66,
+      0.32
+    ]
+  }
+]

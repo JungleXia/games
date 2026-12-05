@@ -1,0 +1,83 @@
+[
+  {
+    "name": "独孤剑意",
+    "count": 1,
+    "realm": 0,
+    "mode": "追踪",
+    "targets": 1,
+    "power": 1.67,
+    "description": "专注单体，凝剑破敌。"
+  },
+  {
+    "name": "双剑合璧",
+    "count": 2,
+    "realm": 0,
+    "mode": "弹射",
+    "targets": 2,
+    "power": 1.18,
+    "description": "剑气在两名敌人间连击。"
+  },
+  {
+    "name": "三才剑阵",
+    "count": 3,
+    "realm": 0,
+    "mode": "穿透",
+    "targets": 2,
+    "power": 1.26,
+    "description": "穿透剑气，协同防护。"
+  },
+  {
+    "name": "四象剑阵",
+    "count": 4,
+    "realm": 0,
+    "mode": "爆炸",
+    "targets": 3,
+    "power": 1.32,
+    "description": "四方剑气波及附近敌人。"
+  },
+  {
+    "name": "五行剑阵",
+    "count": 5,
+    "realm": 0,
+    "mode": "分裂",
+    "targets": 3,
+    "power": 1.4,
+    "description": "五元素剑气分裂追敌。"
+  },
+  {
+    "name": "两仪剑阵",
+    "count": 8,
+    "realm": 1,
+    "mode": "环绕",
+    "targets": 3,
+    "power": 1.52,
+    "description": "环绕剑气，兼顾守御与进攻。"
+  },
+  {
+    "name": "七星剑阵",
+    "count": 12,
+    "realm": 2,
+    "mode": "弹射",
+    "targets": 4,
+    "power": 1.65,
+    "description": "七星剑影，同时锁定多名敌人。"
+  },
+  {
+    "name": "九宫剑阵",
+    "count": 18,
+    "realm": 3,
+    "mode": "爆炸",
+    "targets": 5,
+    "power": 1.8,
+    "description": "区域剑气减缓敌军。"
+  },
+  {
+    "name": "万剑归宗",
+    "count": 30,
+    "realm": 4,
+    "mode": "剑雨",
+    "targets": 12,
+    "power": 2.1,
+    "description": "万剑自天而降，覆盖全场。"
+  }
+]

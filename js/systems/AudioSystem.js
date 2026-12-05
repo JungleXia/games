@@ -1,0 +1,77 @@
+const themes = [
+  [196,.11],[247,.14],[294,.12],[330,.12],[392,.16],[440,.10],[220,.17],[261,.17],
+  [523,.2],[622,.16],[784,.18],[146,.26],[109,.3],[82,.22],[659,.23],[349,.18],
+  [587,.13],[1047,.23],[73,.36],[450,.33]
+];
+const cues = {
+  click:0, sword:1, evade:2, potion:3, flag:4, beast:5, stones:6, recruit:7, reward:8, clear:9,
+  choice:10, strike:11, boss:12, danger:13, realm:14, shield:15, heal:16, ultimate:17, thunder:18, defeat:19
+};
+const melody = [196,247,294,330,294,247,220,196,220,247,294,392,330,294,247,220];
+
+export class AudioSystem {
+  constructor(engine) {
+    this.engine = engine;
+    this.context = null;
+    this.next = 2;
+    this.note = 0;
+    this.swordWait = 0;
+    engine.events.on('giftEffect', id => this.play(id));
+    engine.events.on('lightning', () => this.play('thunder'));
+    engine.events.on('defeat', unit => this.play(unit.drop === 'boss' ? 'clear' : 'defeat', .23));
+    engine.events.on('skillOffer', () => this.play('choice'));
+    engine.events.on('evade', () => this.play('evade', .16));
+    engine.events.on('dangerBurst', () => this.play('danger', .36));
+    engine.events.on('sword', () => {
+      if (this.swordWait > 0) return;
+      this.swordWait = .44;
+      this.play('sword', .21);
+    });
+  }
+
+  unlock() {
+    const Constructor = window.AudioContext ?? window.webkitAudioContext;
+    if (!Constructor) return;
+    if (!this.context) this.context = new Constructor();
+    if (this.context.state !== 'running') this.context.resume().catch(() => {});
+  }
+
+  tone(freq, duration, volume, kind, offset = 0, fall = .97) {
+    if (!this.context || this.context.state !== 'running') return;
+    const audio = this.context;
+    const start = audio.currentTime + offset;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.frequency.setValueAtTime(freq, start);
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(20,freq*fall),start+duration);
+    oscillator.type = kind;
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(volume,start+.025);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start(start);
+    oscillator.stop(start+duration+.03);
+  }
+
+  play(name, intensity = 1) {
+    if (!this.context || !this.engine.state.settings.sound || document.hidden) return;
+    const index = cues[name] ?? 0;
+    const [freq,duration] = themes[index];
+    const low = index > 10 && index < 14 || index === 18;
+    this.tone(freq,duration,.05 * intensity,low ? 'triangle' : 'sine',0,low ? .43 : .84);
+    this.tone(freq * (low ? 1.11 : 1.5),duration*.77,.017 * intensity,'sine',.026,low ? .5 : .98);
+  }
+
+  update(dt) {
+    this.swordWait -= dt;
+    if (!this.engine.state.settings.music || document.hidden) return;
+    this.next -= dt;
+    if (this.next > 0) return;
+    const pitch = melody[this.note++ % melody.length];
+    this.next = this.note % 4 === 0 ? 1.65 : .86;
+    this.tone(pitch,1.08,.045,'triangle');
+    this.tone(pitch * 2, .48, .011, 'sine', .015);
+    if (this.note % 4 === 1) this.tone(98, 2.3, .016, 'sine');
+  }
+}

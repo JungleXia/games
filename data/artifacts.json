@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fire",
+    "name": "南明离火剑",
+    "category": "飞剑",
+    "skill": "离焰焚空",
+    "description": "为持有者增加攻击，大招附带离火溅射。",
+    "mult": 1.23
+  },
+  {
+    "id": "mirror",
+    "name": "昊天神镜",
+    "category": "防御法宝",
+    "skill": "镜光护阵",
+    "description": "提高山门护盾上限，渡劫时增强镜光抵御。",
+    "mult": 1.12
+  },
+  {
+    "id": "thunder",
+    "name": "五遁神雷",
+    "category": "攻击法宝",
+    "skill": "五雷破邪",
+    "description": "增强群攻法术与防御穿透。",
+    "mult": 1.29
+  },
+  {
+    "id": "array",
+    "name": "两仪微尘阵",
+    "category": "阵法法宝",
+    "skill": "两仪护宗",
+    "description": "增幅剑阵，并强化九道天雷中的护阵。",
+    "mult": 1.19
+  },
+  {
+    "id": "twin",
+    "name": "紫青双剑合璧",
+    "category": "辅助法宝",
+    "skill": "紫青同辉",
+    "description": "提高攻速与双剑连击威力。",
+    "mult": 1.17
+  }
+]

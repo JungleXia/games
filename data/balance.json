@@ -1,0 +1,188 @@
+{
+  "initial": {
+    "stones": 1000,
+    "hp": 1000,
+    "attack": 100,
+    "defense": 20,
+    "level": 1,
+    "swords": 1,
+    "inventory": {
+      "sword-0": 1
+    }
+  },
+  "growth": {
+    "hp": 1.1,
+    "attack": 1.08,
+    "defense": 1.05,
+    "exp": 100,
+    "expCurve": 1.5,
+    "realm": 0.46,
+    "minor": 0.07,
+    "stageMasteryStart": 22,
+    "stageAttack": 1.145,
+    "stageShield": 1.115
+  },
+  "battle": {
+    "step": 0.05,
+    "maxFighters": 30,
+    "minWaves": 3,
+    "waveDelay": 2,
+    "stageDelay": 3.2,
+    "attackInterval": 1.55,
+    "skillCooldown": 24,
+    "maxHp": 500,
+    "monsterAttack": 30,
+    "monsterDefense": 10,
+    "hpGrowth": 1.18,
+    "attackGrowth": 1.12,
+    "defenseGrowth": 1.1,
+    "defenseScale": 1000,
+    "crit": 1.5,
+    "bossHp": 20,
+    "bossAttack": 2,
+    "bossEvery": 3,
+    "startDelay": 0,
+    "waveSpacing": 10,
+    "bossWard": 60,
+    "maxLogs": 80,
+    "maxNormalHit": 0.065,
+    "maxBossHit": 0.043,
+    "guardSolo": 0.75,
+    "gateMeditationInterval": 4,
+    "gateMeditationQi": 8,
+    "wallRecover": 0.62,
+    "stageRecover": 0.38
+  },
+  "recruit": {
+    "cost": 85,
+    "max": 180,
+    "autoInterval": [
+      1.8,
+      4.3
+    ],
+    "audience": [
+      24,
+      71
+    ],
+    "autoGift": 0.19,
+    "autoJoin": 0.35,
+    "realmCaps": [
+      4,
+      8,
+      12,
+      18,
+      30,
+      36,
+      48,
+      60,
+      72
+    ]
+  },
+  "cultivation": {
+    "realms": [
+      "炼气",
+      "筑基",
+      "金丹",
+      "元婴",
+      "化神",
+      "炼虚",
+      "合体",
+      "大乘",
+      "渡劫"
+    ],
+    "minors": [
+      "初期",
+      "中期",
+      "后期",
+      "圆满"
+    ],
+    "qi": 100,
+    "qiGrowth": 0.24,
+    "thresholds": [
+      22,
+      48,
+      73
+    ],
+    "kills": [
+      2,
+      5,
+      8
+    ],
+    "gates": [
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      24,
+      45
+    ],
+    "pills": [
+      "pill-1",
+      "pill-2",
+      "pill-3",
+      "pill-4",
+      "pill-4",
+      "pill-4",
+      "pill-4",
+      "pill-4"
+    ],
+    "trialStrikes": 9,
+    "trialInterval": 1.05,
+    "shieldUses": 3,
+    "failCost": 0.22,
+    "trialBase": 10.1,
+    "trialStep": 0.64,
+    "trialRealm": 0.75,
+    "trialGuard": 0.59,
+    "trialMaxGuards": 12,
+    "trialShield": 9,
+    "trialMirror": 3,
+    "trialArtifact": 1.1
+  },
+  "cave": {
+    "max": 10,
+    "limit": 8,
+    "startCost": 125,
+    "growth": 1.7,
+    "assignment": 1.45
+  },
+  "saving": {
+    "every": 30000
+  },
+  "speeds": [
+    1,
+    2,
+    3
+  ],
+  "weather": [
+    "山岚",
+    "流萤",
+    "烟雨",
+    "飞叶",
+    "飘雪",
+    "紫电"
+  ],
+  "training": {
+    "levelCost": 75,
+    "levelCostGrowth": 1.26,
+    "realmCost": 150,
+    "realmCostGrowth": 95,
+    "realmMinLevel": 4,
+    "realmLevelStep": 3,
+    "realmOrbs": 2,
+    "attackLevel": 0.095,
+    "attackRealm": 0.2,
+    "swordEnhance": 45,
+    "skillLearn": 45,
+    "skillUpgrade": 55,
+    "artifactUnlock": 180,
+    "artifactShards": 4,
+    "artifactUpgrade": 110,
+    "artifactLevelShards": 2,
+    "artifactRefine": 100,
+    "artifactRefineStones": 2
+  }
+}

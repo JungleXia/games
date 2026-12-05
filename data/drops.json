@@ -1,0 +1,54 @@
+{
+  "normal": {
+    "stones": 22,
+    "exp": 18,
+    "qi": 5,
+    "loot": {
+      "qi-orb": 0.35,
+      "stone": 0.14,
+      "herb": 0.18,
+      "fox-fur": 0.12,
+      "ink-scale": 0.15
+    }
+  },
+  "elite": {
+    "stones": 75,
+    "exp": 60,
+    "qi": 10,
+    "loot": {
+      "qi-orb": 1,
+      "stone": 0.8,
+      "page": 0.6,
+      "shard": 0.5,
+      "jade-fragment": 0.2,
+      "ember-core": 0.15,
+      "thunder-twig": 0.13
+    }
+  },
+  "boss": {
+    "stones": 335,
+    "exp": 145,
+    "qi": 32,
+    "loot": {
+      "qi-orb": 1,
+      "stone": 1,
+      "page": 1,
+      "shard": 1,
+      "beast": 0.5,
+      "spirit-pearl": 1
+    }
+  },
+  "clear": {
+    "stones": 90,
+    "exp": 28,
+    "qi": 7
+  },
+  "changes": {
+    "stone": 25,
+    "page": 23,
+    "shard": 30,
+    "herb": 12,
+    "qiOrb": 14,
+    "spiritPearl": 36
+  }
+}

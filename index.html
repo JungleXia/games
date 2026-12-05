@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f1e8">
+  <meta name="description" content="万剑仙劫，水墨仙侠弹幕互动游戏。御剑结阵，守护青云宗。">
+  <title>万剑仙劫 · 青云宗</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/battle.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <script defer src="assets/vendor/phaser.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="chrome">
+      <a class="brand" href="#battle" aria-label="万剑仙劫 战场">
+        <img src="assets/mark.svg" alt="" width="42" height="42">
+        <span><strong>万剑仙劫</strong><small>青 云 宗</small></span>
+      </a>
+      <nav id="nav" aria-label="游戏页面"></nav>
+      <button class="icon-button settings-link" data-nav="settings" aria-label="设置" title="设置"></button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="battle-page" aria-label="战场">
+      <div class="chapter-head">
+        <div>
+          <div class="eyebrow"><span></span><span id="chapter">第一章 · 青云初试</span></div>
+          <h1 id="stage-title">云海试剑</h1>
+          <p id="stage-story">晨雾未散，山门外已有妖气涌动。</p>
+        </div>
+        <div class="live-label" id="live-label"><span></span><strong>直播中</strong><i></i><b id="audience-count">0 人观战</b></div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="battle-grid">
+        <div class="left-column">
+          <section class="battle-frame" aria-label="自动战斗画面">
+            <div class="arena" id="arena" data-scene="0">
+              <div id="game-canvas" aria-hidden="true"></div>
+              <div class="arena-shade"></div>
+              <div class="arena-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="arena-top">
+                <div class="stage-pill" id="stage-pill"></div>
+                <div class="wave-pill" id="wave-pill"></div>
+              </div>
+              <div id="boss-bar" class="boss-bar" hidden></div>
+              <div class="arena-banner" id="arena-banner" hidden></div>
+              <div class="arena-bottom">
+                <div class="formation" id="formation"></div>
+                <div class="hp" id="hp"></div>
+              </div>
+            </div>
+            <div class="battle-toolbar">
+              <div class="combat-state"><span></span><strong id="combat-status">自动战斗</strong></div>
+              <div class="battle-tools">
+                <button id="auto" class="plain-button" data-action="auto" aria-pressed="true">自动直播</button>
+                <button id="pause" class="icon-button" data-action="pause" aria-label="暂停战斗" title="暂停战斗"></button>
+                <button id="speed" class="speed-button" data-action="speed" title="切换战斗倍速">1×</button>
+              </div>
+            </div>
+          </section>
+          <section class="interactions card" aria-label="直播互动">
+            <div class="section-head"><h2 id="interaction-title">直播互动</h2><span>弹幕可召唤剑修或释放技能</span></div>
+            <div class="gift-buttons" id="gift-buttons"></div>
+          </section>
+        </div>
+        <aside class="side-column" aria-label="战功和弹幕">
+          <section class="card ranking">
+            <div class="section-head"><h2 id="rank-title">战功榜</h2><span id="rank-scope">本场贡献</span></div>
+            <div id="ranks"></div>
+          </section>
+          <section class="card feed">
+            <div class="section-head"><h2 id="feed-title">直播弹幕</h2><button class="plain-button small" data-action="danmaku" id="danmaku-toggle" aria-pressed="true">弹幕开启</button></div>
+            <div id="messages" class="messages" role="log" aria-label="直播消息" aria-live="off"></div>
+            <form id="chat-form" class="chat-form">
+              <input id="chat-input" aria-label="发送弹幕" placeholder="输入「加入」，御剑入阵" maxlength="48" autocomplete="off" required>
+              <button type="submit">发送</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="panel-page" class="panel-page" hidden></section>
+    <footer><span>万剑仙劫</span><span id="save-state">正在读取本地存档</span></footer>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

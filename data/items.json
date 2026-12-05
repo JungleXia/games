@@ -1,0 +1,144 @@
+[
+  {
+    "id": "stones",
+    "name": "灵石",
+    "category": "基础资源",
+    "origin": "战斗、聚灵阵、礼物",
+    "description": "招募弟子、升级洞府与法宝。",
+    "sell": 0
+  },
+  {
+    "id": "qi-orb",
+    "name": "灵气珠",
+    "category": "灵气珠",
+    "origin": "战斗掉落",
+    "description": "服用增加灵气，也用于小境突破。",
+    "sell": 14
+  },
+  {
+    "id": "stone",
+    "name": "飞剑强化石",
+    "category": "强化材料",
+    "origin": "战斗、炼器阁",
+    "description": "用于强化飞剑及法宝。",
+    "sell": 25
+  },
+  {
+    "id": "page",
+    "name": "功法残页",
+    "category": "其他材料",
+    "origin": "精英、首领、藏经阁",
+    "description": "用于学习和升级功法。",
+    "sell": 23
+  },
+  {
+    "id": "shard",
+    "name": "法宝碎片",
+    "category": "强化材料",
+    "origin": "精英及首领",
+    "description": "用于合成和升级法宝。",
+    "sell": 30
+  },
+  {
+    "id": "beast",
+    "name": "灵兽材料",
+    "category": "其他材料",
+    "origin": "首领",
+    "description": "可用于召来短暂助战的灵兽。",
+    "sell": 34
+  },
+  {
+    "id": "herb",
+    "name": "凝露草",
+    "category": "灵药",
+    "origin": "战斗、灵药园",
+    "description": "可炼成筑基丹。",
+    "sell": 12
+  },
+  {
+    "id": "pill-1",
+    "name": "筑基丹",
+    "category": "丹药",
+    "origin": "首领、炼丹房",
+    "description": "炼气渡劫所需。",
+    "sell": 32
+  },
+  {
+    "id": "pill-2",
+    "name": "金元丹",
+    "category": "丹药",
+    "origin": "首领",
+    "description": "筑基渡劫所需。",
+    "sell": 53
+  },
+  {
+    "id": "pill-3",
+    "name": "元婴丹",
+    "category": "丹药",
+    "origin": "首领",
+    "description": "金丹渡劫所需。",
+    "sell": 64
+  },
+  {
+    "id": "pill-4",
+    "name": "渡劫丹",
+    "category": "丹药",
+    "origin": "首领",
+    "description": "元婴以上渡劫所需。",
+    "sell": 85
+  },
+  {
+    "id": "fox-fur",
+    "name": "霜狐皮",
+    "category": "其他材料",
+    "origin": "战斗掉落",
+    "description": "寒山妖兽的皮毛，可换取灵石。",
+    "sell": 17,
+    "icon": "pelt"
+  },
+  {
+    "id": "ink-scale",
+    "name": "墨鳞",
+    "category": "其他材料",
+    "origin": "战斗掉落",
+    "description": "被妖气染黑的鳞片，可出售。",
+    "sell": 19,
+    "icon": "scale"
+  },
+  {
+    "id": "jade-fragment",
+    "name": "青玉屑",
+    "category": "其他材料",
+    "origin": "精英掉落",
+    "description": "山脉生出的青玉碎屑，可从精英妖物收集。",
+    "sell": 31,
+    "icon": "jade"
+  },
+  {
+    "id": "ember-core",
+    "name": "赤焰妖核",
+    "category": "其他材料",
+    "origin": "精英掉落",
+    "description": "凝结妖禽火气的精魄，可出售。",
+    "sell": 39,
+    "icon": "flame"
+  },
+  {
+    "id": "thunder-twig",
+    "name": "雷纹枝",
+    "category": "其他材料",
+    "origin": "精英掉落",
+    "description": "被妖雷击中的灵木，带有紫色纹路。",
+    "sell": 42,
+    "icon": "branch"
+  },
+  {
+    "id": "spirit-pearl",
+    "name": "镇魂珠",
+    "category": "其他材料",
+    "origin": "首领掉落",
+    "description": "首领炼化出的灵珠，服下可补充修为。",
+    "sell": 55,
+    "icon": "pearl"
+  }
+]
