@@ -3,7 +3,7 @@
     "id": "skill-0",
     "name": "飞剑术",
     "flow": "剑道",
-    "description": "追踪剑气",
+    "description": "翠色剑气集中打击单个目标。",
     "stat": "attack",
     "value": 0.13,
     "weight": 4
@@ -12,7 +12,7 @@
     "id": "skill-1",
     "name": "分光诀",
     "flow": "剑道",
-    "description": "分化剑影",
+    "description": "折射成扇形剑影，覆盖多个近敌。",
     "stat": "speed",
     "value": 0.09,
     "weight": 3
@@ -21,7 +21,7 @@
     "id": "skill-2",
     "name": "剑气诀",
     "flow": "剑道",
-    "description": "凝聚破阵剑气",
+    "description": "凝成贯穿长线，显著削弱防御对本次攻击的影响。",
     "stat": "attack",
     "value": 0.1,
     "weight": 5
@@ -30,7 +30,7 @@
     "id": "skill-3",
     "name": "烈焰诀",
     "flow": "五行",
-    "description": "附加烈火伤害",
+    "description": "在落点升起火柱，对附近敌人施加多次灼伤。",
     "stat": "attack",
     "value": 0.13,
     "weight": 4
@@ -39,7 +39,7 @@
     "id": "skill-4",
     "name": "五行诀",
     "flow": "五行",
-    "description": "强化元素剑阵",
+    "description": "以五色轮转扫击落点附近的敌人并令其减速。",
     "stat": "formation",
     "value": 0.09,
     "weight": 3
@@ -48,7 +48,7 @@
     "id": "skill-5",
     "name": "雷法",
     "flow": "五行",
-    "description": "强化暴击",
+    "description": "引雷击中聚集目标，暴击率较高。",
     "stat": "crit",
     "value": 0.1,
     "weight": 5
@@ -57,7 +57,7 @@
     "id": "skill-6",
     "name": "金钟诀",
     "flow": "佛门",
-    "description": "护盾强度提高",
+    "description": "金钟震击身边敌人，并暂时减轻山门伤害。",
     "stat": "guard",
     "value": 0.13,
     "weight": 4
@@ -66,7 +66,7 @@
     "id": "skill-7",
     "name": "净心诀",
     "flow": "佛门",
-    "description": "护阵伤害减免",
+    "description": "以净心波震击近敌，同时回复山门护盾。",
     "stat": "guard",
     "value": 0.09,
     "weight": 3
@@ -75,7 +75,7 @@
     "id": "skill-8",
     "name": "莲台诀",
     "flow": "佛门",
-    "description": "提升御阵强度",
+    "description": "莲花结阵伤敌，补充护盾并短时增伤。",
     "stat": "formation",
     "value": 0.1,
     "weight": 5
@@ -84,7 +84,7 @@
     "id": "skill-9",
     "name": "血煞诀",
     "flow": "魔道",
-    "description": "剑气锋芒更盛",
+    "description": "交叉血刃扫击前方，并把部分命中伤害转为护盾。",
     "stat": "attack",
     "value": 0.13,
     "weight": 4
@@ -93,7 +93,7 @@
     "id": "skill-10",
     "name": "吸灵诀",
     "flow": "魔道",
-    "description": "护盾强度提高",
+    "description": "展开吸灵旋涡，按实际伤害补充护盾。",
     "stat": "guard",
     "value": 0.09,
     "weight": 3
@@ -102,7 +102,7 @@
     "id": "skill-11",
     "name": "噬影诀",
     "flow": "魔道",
-    "description": "剑招加快",
+    "description": "影刃逐个跳向邻敌，令其短时破防。",
     "stat": "speed",
     "value": 0.1,
     "weight": 5
@@ -111,7 +111,7 @@
     "id": "skill-12",
     "name": "阵法诀",
     "flow": "符箓",
-    "description": "提高阵法伤害",
+    "description": "方阵环绕施术者，伤及附近敌人并提升全队伤害。",
     "stat": "formation",
     "value": 0.13,
     "weight": 4
@@ -120,7 +120,7 @@
     "id": "skill-13",
     "name": "御剑诀",
     "flow": "符箓",
-    "description": "灵符加速运剑",
+    "description": "以符纸牵引剑雨攻打落点周围的敌人。",
     "stat": "speed",
     "value": 0.09,
     "weight": 3
@@ -129,7 +129,7 @@
     "id": "skill-14",
     "name": "玄印诀",
     "flow": "符箓",
-    "description": "印符强化防护",
+    "description": "玄印镇住落点附近敌人，减速并降低护盾所受伤害。",
     "stat": "guard",
     "value": 0.1,
     "weight": 5
@@ -138,7 +138,7 @@
     "id": "skill-15",
     "name": "缩地诀",
     "flow": "空间",
-    "description": "加快出剑速度",
+    "description": "穿过空间门逐跳截击，同时暂时强化全队。",
     "stat": "speed",
     "value": 0.13,
     "weight": 4
@@ -147,7 +147,7 @@
     "id": "skill-16",
     "name": "剑遁术",
     "flow": "空间",
-    "description": "暴击率提升",
+    "description": "遁影化作一道直斩，对剑路上的敌人有较高暴击率。",
     "stat": "crit",
     "value": 0.09,
     "weight": 3
@@ -156,7 +156,7 @@
     "id": "skill-17",
     "name": "虚空诀",
     "flow": "空间",
-    "description": "暴击率提升",
+    "description": "星点向虚空中心塌缩，打击较多敌人并令其破防。",
     "stat": "crit",
     "value": 0.1,
     "weight": 5

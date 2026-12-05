@@ -8,14 +8,7 @@
     "cap": 0.98,
     "speed": 1,
     "tint": "#efdba5",
-    "sprite": "char_sword_001",
-    "special": {
-      "cooldown": 5.5,
-      "mode": "追踪",
-      "mult": 1.46,
-      "extra": 0,
-      "effect": "破甲"
-    }
+    "sprite": "char_sword_001"
   },
   {
     "id": 1,
@@ -26,14 +19,7 @@
     "cap": 1.15,
     "speed": 1.05,
     "tint": "#a5e4df",
-    "sprite": "char_sword_002",
-    "special": {
-      "cooldown": 6.8,
-      "mode": "环绕",
-      "mult": 1.15,
-      "extra": 2,
-      "effect": "寒息"
-    }
+    "sprite": "char_sword_002"
   },
   {
     "id": 2,
@@ -44,14 +30,7 @@
     "cap": 1.06,
     "speed": 0.95,
     "tint": "#efb4a0",
-    "sprite": "char_sword_003",
-    "special": {
-      "cooldown": 6.9,
-      "mode": "爆炸",
-      "mult": 1.22,
-      "extra": 2,
-      "effect": "离火"
-    }
+    "sprite": "char_sword_003"
   },
   {
     "id": 3,
@@ -62,14 +41,7 @@
     "cap": 0.9,
     "speed": 0.96,
     "tint": "#deead4",
-    "sprite": "char_sword_004",
-    "special": {
-      "cooldown": 7.7,
-      "mode": "环绕",
-      "mult": 1.08,
-      "extra": 1,
-      "effect": "护盾"
-    }
+    "sprite": "char_sword_004"
   },
   {
     "id": 4,
@@ -80,14 +52,7 @@
     "cap": 1,
     "speed": 1.02,
     "tint": "#d1b7e7",
-    "sprite": "char_sword_005",
-    "special": {
-      "cooldown": 7.1,
-      "mode": "穿透",
-      "mult": 1.19,
-      "extra": 1,
-      "effect": "引灵"
-    }
+    "sprite": "char_sword_005"
   },
   {
     "id": 5,
@@ -98,13 +63,6 @@
     "cap": 1.18,
     "speed": 1.1,
     "tint": "#abd2eb",
-    "sprite": "char_sword_006",
-    "special": {
-      "cooldown": 6.2,
-      "mode": "穿透",
-      "mult": 1.32,
-      "extra": 1,
-      "effect": "遁影"
-    }
+    "sprite": "char_sword_006"
   }
 ]

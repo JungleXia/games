@@ -2,6 +2,7 @@ import { byId, format } from '../core/GameConfig.js';
 import { BattleUI } from './BattleUI.js';
 import { pages, PanelUI } from './PanelUI.js';
 import { icon, button, escape } from './Markup.js';
+import { openTraining } from './TrainingUI.js';
 
 const $ = id => document.getElementById(id);
 
@@ -112,6 +113,7 @@ export class UIManager {
       if (action === 'filter') { this.panels.filters[id] = detail; this.render(); return; }
       if (action === 'close') { this.dialog.close(); return; }
       if (action === 'gifts') { this.giftsDialog(); return; }
+      if (action === 'training') { openTraining(this,detail,id); return; }
       if (action === 'skill-offer') { this.skillsDialog(); return; }
       if (action === 'export') { this.export(); return; }
       if (action === 'import') { $('import-file').click(); return; }

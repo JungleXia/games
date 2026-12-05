@@ -16,7 +16,7 @@ export function newGame(config, now = Date.now()) {
     artifacts: {},
     skills: { levels: {}, choices: [] },
     formations: { seen: ['独孤剑意'] },
-    sect: { name: '青云宗', ranks: {}, mvp: [], metrics: emptyMetrics() },
+    sect: { name: '青云宗', ranks: {}, mvp: [], mvpStage: 0, giftCooldowns: {}, metrics: emptyMetrics() },
     cave: { rooms: Object.fromEntries(config.buildings.map(room => [room.id, { level: 1, stored: 0, assigned: 0 }])), offline: {}, accounted: now },
     stages: { current: 1, cleared: 0, wave: 0, defeated: [], bossDown: false, bossCheckpoint: null },
     achievements: { claimed: [], day: localDay(new Date(now)), daily: emptyMetrics() },

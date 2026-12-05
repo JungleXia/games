@@ -94,8 +94,8 @@ export class AudienceSystem {
     return pool.sort((a, b) => b.score - a.score || b.kills - a.kills || a.name.localeCompare(b.name, 'zh')).slice(0, 3);
   }
 
-  get displayRanks() {
-    const ranked = [...(this.standings.length ? this.standings : this.engine.state.sect.mvp)];
+  displayRanks(rows) {
+    const ranked = [...rows];
     const source = ['你', ...this.shownNames];
     for (const name of source) {
       if (ranked.length >= 3) break;
@@ -104,9 +104,10 @@ export class AudienceSystem {
     return ranked;
   }
 
-  settle() {
+  settle(stage) {
     const top = this.standings;
     this.engine.state.sect.mvp = top;
+    this.engine.state.sect.mvpStage = stage;
     if (top.length) this.engine.say('本场 MVP · ' + top[0].name + ' · ' + format(top[0].score) + ' 战功', 'sys');
   }
 }

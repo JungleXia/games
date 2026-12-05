@@ -2,65 +2,49 @@
   {
     "id": "sword-0",
     "name": "普通飞剑",
-    "mode": "追踪",
     "mult": 1.0,
-    "color": "#b3f4ee",
-    "description": "御剑时以追踪轨迹攻击妖魔。"
+    "description": "银刃锁定单个敌人，命中时迸出剑花。"
   },
   {
     "id": "sword-1",
     "name": "寒冰剑",
-    "mode": "环绕",
     "mult": 1.11,
-    "color": "#8eeaff",
-    "description": "御剑时以环绕轨迹攻击妖魔。"
+    "description": "寒剑盘旋并炸开冰晶，使落点附近敌人减速。"
   },
   {
     "id": "sword-2",
     "name": "烈焰剑",
-    "mode": "爆炸",
     "mult": 1.22,
-    "color": "#ffc185",
-    "description": "御剑时以爆炸轨迹攻击妖魔。"
+    "description": "火剑炸出焰环，对近处群敌施加持续灼伤。"
   },
   {
     "id": "sword-3",
     "name": "雷霆剑",
-    "mode": "弹射",
     "mult": 1.33,
-    "color": "#e1b5ff",
-    "description": "御剑时以弹射轨迹攻击妖魔。"
+    "description": "紫雷在相邻敌人之间逐跳传导，每一跳都需满足距离。"
   },
   {
     "id": "sword-4",
     "name": "金罡剑",
-    "mode": "穿透",
     "mult": 1.44,
-    "color": "#f9dc8e",
-    "description": "御剑时以穿透轨迹攻击妖魔。"
+    "description": "金刃直线贯穿并忽略部分防御，只伤及剑路上的敌人。"
   },
   {
     "id": "sword-5",
     "name": "血煞剑",
-    "mode": "分裂",
     "mult": 1.55,
-    "color": "#fc9e9e",
-    "description": "御剑时以分裂轨迹攻击妖魔。"
+    "description": "血刃向前扫出扇形月弧，按实际伤害回复山门护盾。"
   },
   {
     "id": "sword-6",
     "name": "空灵剑",
-    "mode": "剑雨",
     "mult": 1.6600000000000001,
-    "color": "#bceefd",
-    "description": "御剑时以剑雨轨迹攻击妖魔。"
+    "description": "以目标为中心降下青蓝剑雨，覆盖一片区域。"
   },
   {
     "id": "sword-7",
     "name": "混沌剑",
-    "mode": "爆炸",
     "mult": 1.77,
-    "color": "#e2ceff",
-    "description": "御剑时以爆炸轨迹攻击妖魔。"
+    "description": "剑锋命中后打开混沌旋涡，使附近敌人防御降低。"
   }
 ]

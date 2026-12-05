@@ -42,7 +42,8 @@ export class PanelUI {
     const cards = filter === '名册' ? catalog.map(profile => card(profile.name,'users',
       '<div class="character-banner"><img src="' + assetUrl('assets/characters/' + profile.sprite + '.webp') + '" alt="" loading="lazy"></div>' +
       meta(profile.role + ' · ' + profile.skill) + text(profile.description) +
-      text(this.state.characters.some(member => member.type === profile.id) ? '已招募' : '发送「加入」可招募后续弟子。')))
+      text(this.state.characters.some(member => member.type === profile.id) ? '已招募' : '发送「加入」可招募后续弟子。') +
+      actions(button('预览绝技','training',profile.id,'characters'))))
       : roster.map(member => {
         const profile = byId(catalog,member.type);
         const { attack,hp,defense,speed,crit,count } = this.progression.fighter(member);
@@ -61,7 +62,8 @@ export class PanelUI {
           select('功法','skill',member.id,[['','未装备'],...skills.map(item => [item.id,item.name])],member.skill) + '</div>' +
           actions(button('升级 · ' + format(this.progression.memberCost(member)) + ' 灵石','member',member.id,'level','primary',member.level >= 100),
             button('弟子突破','member',member.id,'realm','secondary',member.realm >= this.state.player.realm),
-            button(member.active ? '改为待命' : '设为出战','member',member.id,'active','secondary',member.active && active.length === 1)));
+            button(member.active ? '改为待命' : '设为出战','member',member.id,'active','secondary',member.active && active.length === 1),
+            button('预览绝技','training',profile.id,'characters')));
       });
     return this.layout('characters','青云弟子',this.state.characters.length + ' 名已招募 · ' + active.length + ' 名出战',cards.join('') || empty('暂无符合条件的弟子。'),
       ['全部','出战','待命','名册']);
@@ -79,8 +81,10 @@ export class PanelUI {
         text(item.skill + ' · ' + item.description) + (wearer ? text('已由 ' + byId(this.config.characters,wearer.type).name + ' 装备') : '') +
         (owned ? actions(button('升级 · ' + training.artifactUpgrade * owned.level + ' 灵石 + ' + training.artifactLevelShards + ' 碎片','artifact',item.id,'level','primary',owned.level >= 10),
           button('强化','artifact',item.id,'refine','secondary',owned.refine >= 5),
-          button('装备','artifact',item.id,'equip','secondary',Boolean(wearer)))
-          : actions(button('合成 · ' + training.artifactUnlock + ' 灵石 + ' + training.artifactShards + ' 碎片','artifact',item.id,'unlock','primary',this.progression.count('shard') < training.artifactShards))));
+          button('装备','artifact',item.id,'equip','secondary',Boolean(wearer)),
+          button('预览法宝','training',item.id,'artifacts'))
+          : actions(button('合成 · ' + training.artifactUnlock + ' 灵石 + ' + training.artifactShards + ' 碎片','artifact',item.id,'unlock','primary',this.progression.count('shard') < training.artifactShards),
+            button('预览法宝','training',item.id,'artifacts'))));
     });
     return this.layout('artifacts','藏锋阁','已收集 ' + Object.keys(this.state.artifacts).length + ' / ' + this.config.artifacts.length + ' 件法宝 · 法宝碎片 ' + this.progression.count('shard'),
       cards.join(''),['全部',...new Set(this.config.artifacts.map(item => item.category))]);
@@ -96,7 +100,8 @@ export class PanelUI {
       });
       return card(item.name,'book',meta(item.flow + ' · ' + (level ? level + ' / 3 级' : '未学习')) +
         text(item.description) + combos.map(text).join('') +
-        actions(button(level === 3 ? '已圆满' : (level ? '升至 ' + (level + 1) + ' 级' : '研习') + ' · ' + (level + 1) + ' 残页','skill',item.id,'study','primary',level === 3)));
+        actions(button(level === 3 ? '已圆满' : (level ? '升至 ' + (level + 1) + ' 级' : '研习') + ' · ' + (level + 1) + ' 残页','skill',item.id,'study','primary',level === 3),
+          button('预览功法','training',item.id,'skills')));
     });
     const free = this.state.skills.choices.length ? actions(button('参悟功法 · 三选一','skill-offer','','','primary')) : '';
     return this.layout('skills','问道经阁','已有 ' + Object.keys(this.state.skills.levels).length + ' 门功法 · 功法残页 ' + this.progression.count('page'),
@@ -134,8 +139,8 @@ export class PanelUI {
         const count = item.id === 'stones' ? this.state.player.stones : item.artifact ? 1 : this.progression.count(item.id);
         const sword = item.category === '飞剑';
         const buttons = [];
-        if (sword) buttons.push(button('装备给首位出战弟子','inventory',item.id,'use','primary'),button('强化 · ' + (this.state.inventory.swordLevels[item.id] ?? 1) + ' 级','inventory',item.id,'enhance'));
-        if (item.artifact) buttons.push(button('装备法宝','artifact',item.id,'equip','primary',this.state.characters.some(member => member.artifact === item.id)));
+        if (sword) buttons.push(button('装备给首位出战弟子','inventory',item.id,'use','primary'),button('强化 · ' + (this.state.inventory.swordLevels[item.id] ?? 1) + ' 级','inventory',item.id,'enhance'),button('预览飞剑','training',item.id,'swords'));
+        if (item.artifact) buttons.push(button('装备法宝','artifact',item.id,'equip','primary',this.state.characters.some(member => member.artifact === item.id)),button('预览法宝','training',item.id,'artifacts'));
         if (item.id === 'qi-orb' || item.id === 'spirit-pearl') buttons.push(button('服用','inventory',item.id,'use','primary'));
         if (item.id === 'herb') buttons.push(button('炼制筑基丹 · 4 株','inventory',item.id,'use','primary'));
         if (item.id === 'beast') buttons.push(button('召唤灵兽','inventory',item.id,'use','primary'));

@@ -1,7 +1,8 @@
-import { byId, clamp } from '../core/GameConfig.js';
+import { clamp } from '../core/GameConfig.js';
 import { hitAmount } from './DamageCalculator.js';
-import { center, formationPosition, evade } from './FormationManager.js';
-import { attackTargets, distance } from './SwordManager.js';
+import { center, formationPosition } from './FormationManager.js';
+import { dodgePosition, insideDanger, prepareBossSkill } from './BossManager.js';
+import { BattleArts } from './BattleArts.js';
 
 const entrance = [[.39,.55],[.18,.70],[.76,.56],[.84,.72],[.27,.79],[.67,.79],[.91,.59],[.11,.58],[.58,.56],[.89,.81],[.21,.56],[.71,.69]];
 
@@ -10,6 +11,8 @@ export class BattleManager {
     this.engine = engine;
     this.enemies = [];
     this.fighters = new Map();
+    this.projectiles = [];
+    this.arts = new BattleArts(this);
     this.buffs = {};
     this.time = 0;
     this.waveAge = 0;
@@ -39,7 +42,7 @@ export class BattleManager {
     return { ...definition, slot, x, y, hp, maxHp: hp, age: 0,
       attack: this.balance.monsterAttack * this.balance.attackGrowth ** (stage - 1) * definition.attack * (boss ? this.balance.bossAttack : 1),
       defense: this.balance.monsterDefense * this.balance.defenseGrowth ** (stage - 1),
-      next: 1.5 + slot * .33, phase: 1, flash: 0, chilled: 0 };
+      next: 1.5 + slot * .33, phase: 1, flash: 0 };
   }
 
   openWave(restoring = false) {
@@ -83,12 +86,12 @@ export class BattleManager {
       const point = formationPosition(index % this.balance.maxFighters, visible.length, formation, this.time);
       let fighter = this.fighters.get(unit.id);
       if (!fighter) {
-        fighter = { ...point, unit, next: .22 + (index % 5) * .18, visible: index < this.balance.maxFighters, dodged: false, after: 0, skillAt: this.time + 4 + (index % 6) * .73 };
+        fighter = { ...point, unit, next: .22 + (index % 5) * .18, visible: index < this.balance.maxFighters, dodged: false, after: 0, artTimers:{} };
         this.fighters.set(unit.id, fighter);
       }
       fighter.visible = index < this.balance.maxFighters;
       fighter.after -= dt;
-      const desired = evade(point, this.special, 1);
+      const desired = this.special && fighter.visible ? dodgePosition(point, this.special.areas) : point;
       if (fighter.visible && desired !== point && !fighter.dodged) {
         fighter.dodged = true;
         fighter.after = .5;
@@ -136,16 +139,19 @@ export class BattleManager {
     }
     this.waveAge += dt;
     if (this.special) {
-      this.special.time -= dt;
-      if (this.special.time <= 0) {
-        const safe = [...this.fighters.values()].filter(unit => distance(unit, this.special) > this.special.radius * .85).length;
-        this.damageGate(this.special.damage * (1 - safe / Math.max(active.length, 1) * .65));
+      this.special.remaining -= dt;
+      if (this.special.remaining <= 0) {
+        const visible = [...this.fighters.values()].filter(unit => unit.visible);
+        const safe = visible.filter(unit => !this.special.areas.some(area => insideDanger(unit, area))).length;
+        this.damageGate(this.special.damage, 1 - safe / Math.max(visible.length, 1) * .65);
         this.engine.events.emit('dangerBurst', this.special);
         this.special = null;
       }
     }
     for (const enemy of this.enemies) if (enemy.hp > 0) this.updateEnemy(enemy, dt);
+    this.updateProjectiles(dt);
     const bonuses = progression.bonuses;
+    const combos = progression.combos;
     for (const fighter of this.fighters.values()) {
       fighter.next -= dt;
       if (fighter.next > 0) continue;
@@ -153,12 +159,13 @@ export class BattleManager {
       if (!targets.length) break;
       const attack = progression.fighter(fighter.unit, bonuses);
       fighter.next = attack.interval / attack.speed * (.93 + Math.random() * .14);
-      this.strike(fighter, attack, formation, bonuses, targets);
+      this.arts.attack(fighter, attack, formation, bonuses, targets, combos);
     }
     if (this.buffs.beast > 0) this.beast(dt);
     this.enemies = this.enemies.filter(enemy => enemy.hp > 0);
     if (!this.enemies.length) {
       this.special = null;
+      this.projectiles = [];
       this.wait = this.balance.waveDelay;
       this.status = '收整剑阵';
       this.engine.commit();
@@ -167,6 +174,7 @@ export class BattleManager {
       progression.heal(progression.maxHp * this.balance.wallRecover);
       this.enemies = [];
       this.special = null;
+      this.projectiles = [];
       this.wait = this.balance.stageDelay;
       this.resume = false;
       this.status = '山门护盾重塑';
@@ -178,24 +186,28 @@ export class BattleManager {
   }
 
   updateEnemy(enemy, dt) {
+    this.arts.updateEnemy(enemy);
+    if (enemy.hp <= 0) return;
     const offsetX = center.x - enemy.x;
     const offsetY = center.y - enemy.y;
     const gap = Math.hypot(offsetX, offsetY);
-    enemy.chilled = Math.max(0,enemy.chilled - dt);
+    const slow = this.arts.slow(enemy);
     const near = enemy.range + (enemy.drop === 'boss' ? 0 : (enemy.slot % 3) * .027);
     enemy.age += dt;
     enemy.flash = Math.max(0, enemy.flash - dt * 2.5);
     if (gap > near) {
-      const speed = dt * enemy.speed * (enemy.chilled > 0 ? .58 : 1) * (this.engine.progression.formation.mode === '爆炸' && this.engine.progression.active.length >= 18 ? .68 : 1);
+      const speed = dt * enemy.speed * slow * (this.engine.progression.formation.mode === '爆炸' && this.engine.progression.active.length >= 18 ? .68 : 1);
       enemy.x += offsetX / gap * speed;
       enemy.y += offsetY / gap * speed;
     }
-    enemy.next -= dt * (enemy.chilled > 0 ? .7 : 1);
+    enemy.next -= dt * slow;
     if (enemy.next > 0 || gap > near + .006) return;
     const phase = enemy.phase;
     enemy.next = enemy.attackRate / (phase === 3 ? 1.6 : 1);
     if (enemy.drop === 'boss' && phase >= 2 && !this.special) {
-      this.special = { x: center.x + Math.sin(enemy.age) * .06, y: center.y, radius: phase === 3 ? .18 : .119, time: 1.05, damage: enemy.attack * (phase === 3 ? 3 : 2) };
+      const front = this.fighters.values().next().value;
+      this.special = prepareBossSkill(enemy, front);
+      enemy.next = Math.max(enemy.next, this.special.duration + .2);
       this.engine.say(enemy.name + ' 施展「' + enemy.skill + '」', 'sys');
     } else {
       this.damageGate(enemy.attack);
@@ -203,58 +215,51 @@ export class BattleManager {
     }
   }
 
-  damageGate(attack) {
+  damageGate(attack, dangerScale = 1) {
     const { state, progression } = this.engine;
     const taken = hitAmount(attack, 1, 0, progression.defense, this.balance).damage;
     const count = progression.active.length;
     const guard = count === 1 ? this.balance.guardSolo : progression.formation.count >= 3 ? .83 : 1;
     const cap = progression.maxHp * (this.currentBossStage ? this.balance.maxBossHit : this.balance.maxNormalHit);
-    state.player.hp = Math.max(0, state.player.hp - Math.min(cap, taken) * guard * (this.buffs.flag > 0 ? .73 : 1));
+    state.player.hp = Math.max(0, state.player.hp - Math.min(cap, taken) * dangerScale * guard *
+      (this.buffs.flag > 0 ? .73 : 1) * (1-this.arts.buff('guard')));
   }
 
-  strike(fighter, attack, formation, bonuses, targets) {
-    const { progression } = this.engine;
-    const ranked = [...targets].sort((a, b) => distance(fighter, a) - distance(fighter, b));
-    const anchor = this.boss?.hp > 0 && Math.random() < .55 ? this.boss : ranked[(fighter.unit.id - 1) % Math.min(ranked.length, 3)];
-    const profile = byId(this.config.characters, fighter.unit.type);
-    const special = fighter.skillAt <= this.time ? profile.special : null;
-    if (special) fighter.skillAt = this.time + special.cooldown;
-    const jump = special?.effect === '遁影';
-    const combos = progression.combos.filter(combo => !['formation','heal'].includes(combo.mode));
-    const combo = combos.length && Math.random() < .22 ? combos[Math.floor(Math.random() * combos.length)] : null;
-    const usingSword = attack.sword.id !== 'sword-0' && Math.random() < .77;
-    const mode = combo?.mode ?? special?.mode ?? (usingSword ? attack.sword.mode : formation.mode);
-    const count = Math.min(12, formation.targets + (usingSword ? 1 : 0) + (special?.extra ?? 0));
-    const multiplier = formation.power * (1 + bonuses.formation + (combo?.effect ?? 0)) *
-      (this.buffs.sword > 0 ? byId(this.config.gifts, 'sword').effect : 1) *
-      (this.buffs.flag > 0 ? byId(this.config.gifts, 'flag').effect : 1) *
-      (fighter.visible ? 1 : .42) * (special?.mult ?? 1);
-    for (const [index, target] of attackTargets(targets, anchor, mode, count).entries()) {
-      const amount = attack.attack * (index === 0 ? 1 + (attack.count - 1) * .28 : .24);
-      const hit = hitAmount(amount, multiplier, attack.crit, target.defense * (special?.effect === '破甲' ? .68 : 1), this.balance);
-      if (special?.effect === '寒息') target.chilled = target.drop === 'boss' ? .65 : 2.25;
-      if (fighter.visible && index < 4) this.engine.events.emit('sword', { from: fighter, to: target, mode, color: special ? profile.tint : attack.sword.color, variant: index, jump });
-      this.hit(target, hit.damage, fighter.unit.owner, hit.crit);
-      if (special?.effect === '引灵') this.engine.audience.contribute(fighter.unit.owner, 'heal', progression.heal(hit.damage * .07));
-    }
-    if (special?.effect === '护盾') {
-      this.engine.audience.contribute(fighter.unit.owner, 'heal', progression.heal(progression.maxHp * .035));
-    }
+  launch(strike) {
+    const flight = this.balance.swordFlight[strike.mode];
+    const delay = strike.delay ?? 0;
+    this.projectiles.push({ ...strike, remaining: flight + delay });
+    if (strike.visible) this.engine.events.emit('sword', { ...strike, to: strike.target, flight, delay });
   }
 
-  hit(enemy, raw, owner, crit = false) {
-    if (enemy.hp <= 0) return;
+  updateProjectiles(dt) {
+    let pending = 0;
+    for (const strike of this.projectiles) {
+      if (strike.target.hp <= 0 && !strike.impact) continue;
+      strike.remaining -= dt;
+      if (strike.remaining > 1e-9) {
+        this.projectiles[pending++] = strike;
+        continue;
+      }
+      const dealt = this.hit(strike.target, strike.damage, strike.owner, strike.crit,strike.art);
+      this.arts.impact(strike,dealt);
+    }
+    this.projectiles.length = pending;
+  }
+
+  hit(enemy, raw, owner, crit = false, art) {
+    if (enemy.hp <= 0) return 0;
     let damage = Math.min(enemy.hp, raw);
     if (enemy.drop === 'boss') {
       const limit = enemy.maxHp * Math.max(0, 1 - enemy.age / this.balance.bossWard);
       damage = Math.min(damage, Math.max(0, enemy.hp - limit));
     }
-    if (damage <= 0) return;
+    if (damage <= 0) return 0;
     enemy.hp = Math.max(0, enemy.hp - damage);
     if (enemy.hp < .00001) enemy.hp = 0;
     enemy.flash = .85;
     this.engine.audience.contribute(owner, 'damage', damage);
-    this.engine.events.emit('damage', { x: enemy.x, y: enemy.y, damage: Math.ceil(damage), crit, enemy });
+    this.engine.events.emit('damage', { x: enemy.x, y: enemy.y, damage: Math.ceil(damage), crit, enemy, color:art?.accent });
     if (enemy.drop === 'boss' && enemy.hp > 0) {
       this.stages.bossCheckpoint = { ratio: enemy.hp / enemy.maxHp, age: Math.min(enemy.age, this.balance.bossWard) };
       const phases = enemy.phases;
@@ -266,11 +271,12 @@ export class BattleManager {
         this.engine.banner(phase === 3 ? '首领 · 狂暴' : '首领 · 妖力苏醒');
       }
     }
-    if (enemy.hp !== 0) return;
+    if (enemy.hp !== 0) return damage;
     this.stages.defeated.push(enemy.slot);
     if (enemy.drop === 'boss') {
       this.stages.bossDown = true;
       this.stages.bossCheckpoint = null;
+      this.special = null;
     }
     const { progression } = this.engine;
     const combo = progression.combos.find(item => item.mode === 'heal');
@@ -278,6 +284,7 @@ export class BattleManager {
     this.engine.rewards.defeat(enemy, owner);
     this.engine.events.emit('defeat', enemy);
     this.engine.commit(false);
+    return damage;
   }
 
   ultimate(owner, multiplier) {
@@ -286,10 +293,7 @@ export class BattleManager {
     const { progression } = this.engine;
     const raw = progression.active.slice(0, 30).reduce((sum, member) => sum + progression.fighter(member).attack, 0) *
       multiplier * (1 + progression.equipped('thunder') * .09 + progression.equipped('fire') * .05);
-    for (const target of targets) {
-      this.engine.events.emit('sword', { from: center, to: target, mode: '剑雨', color: '#ffe7a2', variant: target.slot });
-      this.hit(target, raw, owner, true);
-    }
+    this.arts.cast(this.arts.catalog.specials.ultimate,{ from:center, anchor:targets[0], enemies:targets, owner, base:raw, forceCrit:true, announce:true });
     this.engine.events.emit('ultimate', { x: center.x, y: center.y });
     this.engine.banner('万剑归宗');
     return true;
@@ -299,11 +303,13 @@ export class BattleManager {
     this.nextBeast -= dt;
     const enemy = this.enemies.find(item => item.hp > 0);
     if (this.nextBeast > 0 || !enemy) return;
-    this.nextBeast = 1.2;
     const leader = this.engine.progression.active[0];
-    const raw = this.engine.progression.fighter(leader).attack * .85;
-    this.engine.events.emit('sword', { from: { x: .62, y: .78 }, to: enemy, mode: '爆炸', color: '#a9f1b6', variant: 0 });
-    this.hit(enemy, raw, this.beastOwner ?? '你');
+    const art = this.arts.catalog.specials.beast;
+    this.nextBeast = art.cooldown;
+    const from = { x:.62, y:.78 };
+    const enemies = this.enemies.filter(unit => unit.hp > 0);
+    const target = enemies.reduce((best,unit) => Math.hypot(unit.x-from.x,unit.y-from.y) < Math.hypot(best.x-from.x,best.y-from.y) ? unit : best,enemy);
+    this.arts.cast(art,{ from, anchor:target, enemies, owner:this.beastOwner ?? '你', base:this.engine.progression.fighter(leader).attack });
   }
 
   unlockRecovery() { this.passive = 0; }

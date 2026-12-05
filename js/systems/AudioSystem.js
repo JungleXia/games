@@ -8,6 +8,7 @@ const cues = {
   choice:10, strike:11, boss:12, danger:13, realm:14, shield:15, heal:16, ultimate:17, thunder:18, defeat:19
 };
 const melody = [196,247,294,330,294,247,220,196,220,247,294,392,330,294,247,220];
+const attackPitches = { single:622, radius:278, chain:422, line:513, fan:344, field:188 };
 
 export class AudioSystem {
   constructor(engine) {
@@ -16,16 +17,19 @@ export class AudioSystem {
     this.next = 2;
     this.note = 0;
     this.swordWait = 0;
+    this.artReady = 0;
     engine.events.on('giftEffect', id => this.play(id));
     engine.events.on('lightning', () => this.play('thunder'));
     engine.events.on('defeat', unit => this.play(unit.drop === 'boss' ? 'clear' : 'defeat', .23));
     engine.events.on('skillOffer', () => this.play('choice'));
     engine.events.on('evade', () => this.play('evade', .16));
     engine.events.on('dangerBurst', () => this.play('danger', .36));
-    engine.events.on('sword', () => {
+    engine.events.on('artCast', ({ art }) => this.playArt(art));
+    engine.events.on('sword', ({ art }) => {
       if (this.swordWait > 0) return;
       this.swordWait = .44;
-      this.play('sword', .21);
+      if (art) this.playArt(art,.45);
+      else this.play('sword', .21);
     });
   }
 
@@ -61,6 +65,16 @@ export class AudioSystem {
     const low = index > 10 && index < 14 || index === 18;
     this.tone(freq,duration,.05 * intensity,low ? 'triangle' : 'sine',0,low ? .43 : .84);
     this.tone(freq * (low ? 1.11 : 1.5),duration*.77,.017 * intensity,'sine',.026,low ? .5 : .98);
+  }
+
+  playArt(art, intensity = 1) {
+    if (!this.context || this.context.currentTime < this.artReady || !this.engine.state.settings.sound || document.hidden) return;
+    this.artReady = this.context.currentTime + .12;
+    const pitch = attackPitches[art.geometry] + art.motifs*9;
+    const warm = art.burn || art.style.includes('bolt') || art.style.includes('thunder');
+    this.tone(pitch,.14,.027*intensity,warm ? 'triangle' : 'sine',0,art.drain ? .43 : .73);
+    this.tone(pitch*(art.guard ? 1.51 : 1.25),.14,.011*intensity,'sine',.054,.94);
+    if (art.geometry === 'chain') this.tone(pitch*1.64,.10,.012*intensity,'triangle',.13,.72);
   }
 
   update(dt) {

@@ -1,5 +1,3 @@
-import { clamp } from '../core/GameConfig.js';
-
 export const center = { x: .5, y: .705 };
 
 export function formationPosition(index, total, formation, time) {
@@ -15,14 +13,4 @@ export function formationPosition(index, total, formation, time) {
   const x = Math.cos(point + rotation) * r;
   const y = Math.sin(point + rotation) * r * .99;
   return { x: center.x + x, y: center.y + y };
-}
-
-export function evade(current, danger, agility = 1) {
-  if (!danger) return current;
-  const x = current.x - danger.x;
-  const y = current.y - danger.y;
-  const length = Math.hypot(x, y);
-  if (length >= danger.radius || length < .0001) return current;
-  const safe = (danger.radius + .022) / length;
-  return { x: clamp(danger.x + x * safe * agility, .11, .89), y: clamp(danger.y + y * safe, .41, .91) };
 }

@@ -3,12 +3,14 @@ import { byId } from '../core/GameConfig.js';
 export class GiftSystem {
   constructor(engine) {
     this.engine = engine;
-    this.cooldowns = new Map();
+    this.autoCooldowns = new Map();
   }
 
   remaining(id, automatic = false) {
-    const ending = this.cooldowns.get((automatic ? 'auto:' : 'manual:') + id) ?? 0;
-    return Math.max(0, Math.ceil(ending - this.engine.wallTime));
+    if (automatic) return Math.max(0, Math.ceil((this.autoCooldowns.get(id) ?? 0) - this.engine.wallTime));
+    const ending = this.engine.state.sect.giftCooldowns[id] ?? 0;
+    const cooldown = Math.ceil(byId(this.engine.config.gifts, id)?.cooldown ?? 0);
+    return Math.max(0, Math.min(cooldown, Math.ceil((ending - Date.now()) / 1000)));
   }
 
   send(id, owner = '你', item = false) {
@@ -28,7 +30,10 @@ export class GiftSystem {
       battle.buffs[id] = gift.duration;
       if (id === 'beast') battle.beastOwner = owner;
     }
-    if (!item) this.cooldowns.set((automatic ? 'auto:' : 'manual:') + id, this.engine.wallTime + gift.cooldown);
+    if (!item) {
+      if (automatic) this.autoCooldowns.set(id, this.engine.wallTime + gift.cooldown);
+      else this.engine.state.sect.giftCooldowns[id] = Date.now() + Math.ceil(gift.cooldown * 1000);
+    }
     progression.metric('gifts');
     audience.contribute(owner, 'assist', id === 'flag' || id === 'ultimate' ? 3 : 1);
     this.engine.say(owner + ' · ' + gift.name + ' · ' + gift.description, 'gift');

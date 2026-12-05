@@ -9,12 +9,20 @@ export class BattleUI {
     this.values = new WeakMap();
     this.nodes = Object.fromEntries(['chapter','stage-title','stage-story','live-label','audience-count','stats','arena','stage-pill','wave-pill','arena-banner','boss-bar','formation','hp','combat-status','auto','pause','speed','rank-scope','ranks','messages','danmaku-toggle','gift-buttons'].map(id => [id,$(id)]));
     $('rank-title').insertAdjacentHTML('afterbegin',icon('trophy'));
+    this.rankView = null;
+    this.nodes['rank-scope'].addEventListener('click', () => {
+      this.rankView = this.nodes['rank-scope'].getAttribute('aria-pressed') !== 'true';
+      this.render();
+    });
     $('feed-title').insertAdjacentHTML('afterbegin',icon('chat'));
     $('interaction-title').insertAdjacentHTML('afterbegin',icon('gift'));
-    $('interaction-title').nextElementSibling.innerHTML = '<button class="plain-button small" data-action="gifts">更多礼物</button>';
+    $('interaction-title').nextElementSibling.innerHTML = '<button class="plain-button small" data-action="training">招式演武</button> <button class="plain-button small" data-action="gifts">更多礼物</button>';
     engine.events.on('message', data => this.message(data));
     engine.events.on('banner', text => this.banner(text));
-    engine.events.on('replaced', () => this.resetMessages());
+    engine.events.on('replaced', () => {
+      this.rankView = null;
+      this.resetMessages();
+    });
     this.resetMessages();
   }
 
@@ -93,7 +101,13 @@ export class BattleUI {
       battle.currentBossStage && !battle.blocked ? '首领战' : battle.completed ? '守阵完成' : battle.blocked ? '境界考验' : '第 ' + Math.max(1,stages.wave) + ' / ' + battle.waveTotal + ' 波');
     const boss = battle.boss;
     this.nodes['boss-bar'].hidden = !boss;
-    if (boss) this.set('boss-bar',escape(boss.name) + ' · 第 ' + boss.phase + ' 阶段 · ' + format(boss.hp) + ' / ' + format(boss.maxHp) + meter(boss.hp/boss.maxHp*100,'首领生命'),true);
+    if (boss) {
+      const cast = battle.special;
+      const warning = cast ? '<div class="boss-cast"><strong>' + escape(cast.label) + '</strong><span>' +
+        Math.max(0,cast.remaining).toFixed(1) + ' 秒</span></div>' + meter((1 - cast.remaining / cast.duration) * 100,'技能蓄力') : '';
+      this.nodes['boss-bar'].classList.toggle('casting',Boolean(cast));
+      this.set('boss-bar',escape(boss.name) + ' · 第 ' + boss.phase + ' 阶段 · ' + format(boss.hp) + ' / ' + format(boss.maxHp) + meter(boss.hp/boss.maxHp*100,'首领生命') + warning,true);
+    }
     this.set('formation',icon('formation') + '<div><strong>' + progression.formation.name + '</strong><small>' + active + ' 名剑修 <span>·</span> ' + battle.enemies.length + ' 只妖魔</small></div>',true);
     const hpPct = player.trial ? player.trial.integrity : battle.shieldRatio() * 100;
     this.set('hp','<strong>' + (player.trial ? '渡劫护阵' : '山门护盾') + '</strong>' + meter(hpPct,'护盾') +
@@ -108,12 +122,18 @@ export class BattleUI {
     this.nodes['danmaku-toggle'].setAttribute('aria-pressed',String(settings.danmaku));
     this.set('danmaku-toggle',settings.danmaku ? '弹幕开启' : '弹幕隐藏');
     this.nodes.messages.hidden = !settings.danmaku;
-    const last = !audience.standings.length && state.sect.mvp.length;
-    this.set('rank-scope',last ? '上场结算' : '本场贡献');
-    this.set('ranks',audience.displayRanks.map((item,index) => '<div class="rank"><span class="place">' +
+    const standings = audience.standings;
+    const hasPrevious = state.sect.mvp.length > 0;
+    const last = hasPrevious && (this.rankView ?? !standings.length);
+    const scope = this.nodes['rank-scope'];
+    scope.disabled = !hasPrevious;
+    scope.setAttribute('aria-pressed',String(last));
+    scope.title = hasPrevious ? '切换本场贡献与上场结算' : '击败首领后可查看上场结算';
+    this.set('rank-scope',last ? (state.sect.mvpStage ? '第 ' + state.sect.mvpStage + ' 关结算' : '上场结算') : '本场贡献');
+    this.set('ranks',audience.displayRanks(last ? state.sect.mvp : standings).map((item,index) => '<div class="rank"><span class="place">' +
       (index === 0 ? icon('trophy') : '0' + (index + 1)) + '</span><span class="avatar" data-tone="' + index + '">' + escape(item.name.slice(0,1)) +
       '</span><span><strong>' + escape(item.name === '你' ? '你 · 青云宗主' : item.name) + '</strong><small>击杀 ' + format(item.kills) + ' · 伤害 ' + format(item.damage) +
-      '</small></span><span class="score" title="贡献积分">' + format(item.score) + '<small>' + (index === 0 && item.score ? 'MVP' : '战功') + '</small></span></div>').join(''),true);
+      '</small></span><span class="score" title="贡献积分">' + format(item.score) + '<small>' + (last && index === 0 && item.score ? 'MVP' : '战功') + '</small></span></div>').join(''),true);
     const join = { id:'', name:'加入宗门', description:eng.config.balance.recruit.cost + ' 灵石 / 人', icon:'users', tone:'jade' };
     const gifts = [join,...['stones','heal','sword','ultimate'].map(id => byId(eng.config.gifts,id))];
     const tail = player.trial
@@ -124,8 +144,10 @@ export class BattleUI {
       const action = gift.action ?? (gift.id ? 'gift' : 'join');
       const cooldown = gift.id ? eng.gifts.remaining(gift.id) : 0;
       const title = gift.id === 'ultimate' ? '万剑归宗' : gift.name;
-      return '<button class="gift-button ' + ((gift.id === 'ultimate' || tail === gift) ? 'ultimate' : '') + '" data-action="' + action + '" data-id="' + gift.id + '" title="' + escape(gift.description) + '"><span class="gift-icon ' + gift.tone + '">' +
-        icon(gift.icon) + '</span><span><strong>' + title + '</strong><small>' + (cooldown ? cooldown + ' 秒后可用' : gift.description) + '</small></span></button>';
+      const detail = cooldown ? cooldown + ' 秒后可用' : gift.description;
+      const badge = cooldown ? '<span class="gift-cooldown" aria-hidden="true">' + cooldown + '秒</span>' : '';
+      return '<button class="gift-button ' + ((gift.id === 'ultimate' || tail === gift) ? 'ultimate' : '') + '" data-action="' + action + '" data-id="' + gift.id + '" title="' + escape(detail) + '"><span class="gift-icon ' + gift.tone + '">' +
+        icon(gift.icon) + '</span><span><strong>' + title + '</strong><small>' + detail + '</small></span>' + badge + '</button>';
     }).join(''),true);
   }
 }

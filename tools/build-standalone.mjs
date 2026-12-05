@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
 import { configFiles } from '../js/core/GameConfig.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -50,13 +51,17 @@ try {
     sheets.push(css);
   }
   let html = await read('index.html');
-  html = html.replace('  <link rel="stylesheet" href="css/main.css">','<style>\n' + sheets.join('\n') + '\n</style>');
+  html = html.replace('  <link rel="stylesheet" href="css/main.css">', () => '<style>\n' + sheets.join('\n') + '\n</style>');
   for (const name of sheetNames.slice(1)) html = html.replace('  <link rel="stylesheet" href="css/' + name + '.css">','');
   html = html.replaceAll('assets/mark.svg',await inline('assets/mark.svg'));
   const license = await read('assets/vendor/PHASER-LICENSE.md');
-  html = html.replace('  <script defer src="assets/vendor/phaser.min.js"></script>', '<!--\nPhaser 3.90.0\n' + license.replaceAll('--', '—') + '\n-->');
-  html = html.replace('  <script type="module" src="js/main.js"></script>',
-    inScript('embedded-config',settings) + inScript('embedded-assets',assets) + js(await read('assets/vendor/phaser.min.js')) + js(await readFile(bundle,'utf8')));
+  html = html.replace('  <script defer src="assets/vendor/phaser.min.js"></script>', () => '<!--\nPhaser 3.90.0\n' + license.replaceAll('--', '—') + '\n-->');
+  const inlineScripts = inScript('embedded-config',settings) + inScript('embedded-assets',assets) +
+    js(await read('assets/vendor/phaser.min.js')) + js(await readFile(bundle,'utf8'));
+  html = html.replace('  <script type="module" src="js/main.js"></script>', () => inlineScripts);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+  if (scripts.length !== 2) throw new Error('Standalone file must contain the Phaser and game scripts.');
+  for (const [, source] of scripts) new Script(source);
   await writeFile(join(root,'万剑仙劫.html'),html);
 } finally {
   try { await rm(bundle); } catch (error) { if (error.code !== 'ENOENT') throw error; }

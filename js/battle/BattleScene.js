@@ -1,5 +1,6 @@
 import { assetUrl, byId, clamp } from '../core/GameConfig.js';
 import { center } from './FormationManager.js';
+import { drawArtImpact, drawArtProjectile, drawArtRange } from './AttackVisuals.js';
 
 const tau = Math.PI * 2;
 const runePatterns = [7,4,2,1,0,3,5,6];
@@ -124,26 +125,55 @@ export function mountBattleScene(engine, root) {
       for (const member of engine.config.characters) this.load.image(member.sprite, assetUrl('assets/characters/' + member.sprite + '.webp'));
       for (const enemy of engine.config.monsters) this.load.image(enemy.sprite, assetUrl('assets/monsters/' + enemy.sprite + '.webp'));
       for (const enemy of engine.config.bosses) this.load.image(enemy.sprite, assetUrl('assets/bosses/' + enemy.sprite + '.webp'));
+      for (const sword of engine.config.swords) this.load.image(sword.id,assetUrl('assets/swords/'+sword.id+'.webp'));
+      for (const item of engine.config.artifacts) this.load.image('relic-'+item.id,assetUrl('assets/artifacts/'+item.id+'.webp'));
     }
     create() {
       this.paint = this.textures.createCanvas('battle-paint', this.scale.width, this.scale.height);
       this.add.image(0, 0, 'battle-paint').setOrigin(0);
       this.canvas = this.paint.context;
       this.fx = [];
+      this.artFX = [];
       this.floaters = [];
       this.anim = 0;
       this.colorWeather = ['#e4e8ce','#f6dd8d','#c8eced','#e6c28b','#f2f6e9','#dbc6ff'];
       this.weather = Array.from({ length: 58 }, () => ({ x: Math.random(), y: Math.random(), s: .1 + Math.random(), z: Math.random() }));
       const add = (name, life) => data => {
         if (this.fx.length >= 100) this.fx.shift();
-        this.fx.push({ name, life, age: 0, ...data, from: data.from && { x: data.from.x, y: data.from.y }, to: data.to && { x: data.to.x, y: data.to.y } });
+        const duration = name === 'sword' ? data.delay + data.flight + .17 : life;
+        this.fx.push({ name, life: duration, age: 0, ...data, from: data.from && { x: data.from.x, y: data.from.y }, to: data.to && { x: data.to.x, y: data.to.y } });
       };
       for (const [name, life] of Object.entries({ sword: .48, enemyAttack: .37, evade: .48, defeat: .63, lightning: .66, dangerBurst: .55, ultimate: .94 })) {
         engine.events.on(name, add(name, life));
       }
-      engine.events.on('damage', data => {
+      engine.events.on('artCast', visual => {
+        if (this.artFX.filter(effect => effect.cast).length >= 7) return;
+        this.artFX.push({ ...visual, age:0, life:.87, cast:true });
+      });
+      engine.events.on('artImpact', visual => {
+        if (this.artFX.length >= 34) {
+          if (!visual.announce) return;
+          const index = this.artFX.findIndex(effect => !effect.announce);
+          this.artFX.splice(Math.max(0,index),1);
+        }
+        this.artFX.push({ ...visual, age:0, life:visual.announce ? .68 : .40, cast:false });
+      });
+      engine.events.on('lightning', () => {
+        if (this.artFX.length < 34) this.artFX.push({
+          art:engine.config['combat-arts'].specials.trial, origin:center, aim:center, center,
+          direction:0, marks:[], age:0, life:.65, cast:false
+        });
+      });
+      const float = data => {
         if (this.floaters.length >= 24 || (engine.state.settings.density === '少量' && this.floaters.length >= 8)) this.floaters.shift();
         this.floaters.push({ ...data, age: 0, drift: Math.random() * 20 - 10 });
+      };
+      engine.events.on('damage',float);
+      engine.events.on('artHeal', healed => float({ x:center.x, y:center.y, damage:'+'+healed, color:'#a8f5b4' }));
+      engine.events.on('replaced', () => {
+        this.fx.length = 0;
+        this.artFX.length = 0;
+        this.floaters.length = 0;
       });
       this.scale.on('resize', ({ width, height }) => this.paint.setSize(width, height));
     }
@@ -153,7 +183,8 @@ export function mountBattleScene(engine, root) {
       const moving = !engine.paused && !document.hidden;
       if (moving) {
         this.anim += dt;
-        this.fx = this.fx.filter(effect => (effect.age += dt) < effect.life);
+        this.fx = this.fx.filter(effect => (effect.age += dt * (effect.name === 'sword' ? settings.speed : 1)) < effect.life);
+        this.artFX = this.artFX.filter(effect => (effect.age += dt) < effect.life);
         this.floaters = this.floaters.filter(effect => (effect.age += dt) < .8);
       }
       const ctx = this.canvas;
@@ -181,9 +212,12 @@ export function mountBattleScene(engine, root) {
       const ringY = h * .213;
       drawSigil(ctx, midX, midY, ringX, ringY, this.anim, formation, trial);
       if (battle.special) {
-        const [x,y] = projection(battle.special);
-        oval(ctx,x,y,w*battle.special.radius,h*battle.special.radius,'rgba(171,59,67,.22)','#e7877d',2);
-        oval(ctx,x,y,w*battle.special.radius*.78,h*battle.special.radius*.78,null,'#ec997c',1);
+        const progress = 1 - battle.special.remaining / battle.special.duration;
+        this.drawDanger(ctx, battle.special, w, h, progress);
+      }
+      if (battle.arts.buff('guard')) oval(ctx,midX,midY,ringX*.92,ringY*.91,null,'#b5f1c6',2.3);
+      for (const effect of this.artFX) {
+        if (effect.cast) drawArtRange(ctx,effect,w,h,.79*(1-effect.age/effect.life));
       }
       const density = settings.density === '少量' ? 4 : settings.density === '充足' ? 11 : 7;
       for (let i=0;i<density;i++) {
@@ -212,6 +246,9 @@ export function mountBattleScene(engine, root) {
         const tint = actor.member?.tint ?? (boss ? '#ef896b' : '#e69189');
         oval(ctx,x,y+2,shadowWidth,shadowWidth*.23,'rgba(18,41,41,.61)',tint,actor.member ? 1.35 : .9);
         if (boss) oval(ctx,x,y+5,shadowWidth*1.25,shadowWidth*.34,'rgba(126,32,46,.16)','#e99c73',1.1);
+        if (actor.burning) oval(ctx,x,y,shadowWidth*.82,shadowWidth*.24,null,'#ff9867',1.7);
+        if (battle.arts.slow(actor) < 1) oval(ctx,x,y+4,shadowWidth*.78,shadowWidth*.27,null,'#98eeff',1.6);
+        if (actor.expose?.until > battle.time) oval(ctx,x,y-2,shadowWidth*.66,shadowWidth*.21,null,'#dd9af7',1.5);
         if (actor.after > 0) {
           ctx.globalAlpha = .26;
           this.sprite(ctx,actor.member.sprite,x-10, y+2, side, height, false);
@@ -237,14 +274,18 @@ export function mountBattleScene(engine, root) {
         }
       }
       for (const effect of this.fx) this.drawEffect(ctx,effect,w,h,fxScale,projection,settings);
+      for (const effect of this.artFX) {
+        if (effect.cast) this.drawCast(ctx,effect,projection,fxScale);
+        else drawArtImpact(ctx,effect,w,h,effect.age/effect.life,settings.quality);
+      }
       for (const f of this.floaters) {
         ctx.globalAlpha = Math.max(0,1-f.age/.82);
         ctx.font = (f.crit ? 'bold ' : '600 ') + Math.round((f.crit ? 21 : 15)*fxScale) + 'px system-ui';
         ctx.textAlign = 'center';
         ctx.strokeStyle = '#344038';
         ctx.lineWidth = 2.6;
-        ctx.fillStyle = f.crit ? '#ffdc84' : '#fff2ce';
-        const x = f.x*w+f.drift, y=f.y*h - (f.enemy.drop === 'boss' ? 105 : 52)*fxScale-f.age*57;
+        ctx.fillStyle = f.crit ? '#ffdc84' : f.color ?? '#fff2ce';
+        const x = f.x*w+f.drift, y=f.y*h - (f.enemy?.drop === 'boss' ? 105 : 52)*fxScale-f.age*57;
         ctx.strokeText(f.damage,x,y);
         ctx.fillText(f.damage,x,y);
       }
@@ -263,6 +304,23 @@ export function mountBattleScene(engine, root) {
         ctx.drawImage(source,-w/2,-h,w,h);
         ctx.restore();
       } else ctx.drawImage(source,x-w/2,y-h,w,h);
+    }
+    drawCast(ctx,effect,projection,scale) {
+      const t = effect.age/effect.life;
+      const [x,y] = projection(effect.origin,(91+t*29)*scale);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1,(1-t)*2);
+      ctx.shadowColor = effect.art.color;
+      ctx.shadowBlur = 8;
+      if (effect.relic) this.sprite(ctx,'relic-'+effect.relic,x,y+4*scale,56*scale,55*scale,false);
+      ctx.textAlign = 'center';
+      ctx.font = '700 ' + Math.max(11,Math.round(16*scale)) + 'px system-ui';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#18262e';
+      ctx.fillStyle = effect.art.accent;
+      ctx.strokeText(effect.art.label,x,y-4);
+      ctx.fillText(effect.art.label,x,y-4);
+      ctx.restore();
     }
     atmosphere(ctx,w,h,settings,trial) {
       const weather = trial ? 5 : (engine.stage?.weather ?? 0);
@@ -285,33 +343,65 @@ export function mountBattleScene(engine, root) {
       }
       ctx.globalAlpha = 1;
     }
+    drawDanger(ctx, effect, w, h, progress, burst = false) {
+      const amount = burst ? 1 - progress : .17 + progress * .32;
+      ctx.save();
+      ctx.scale(w,h);
+      for (const area of effect.areas) {
+        ctx.save();
+        ctx.translate(area.x,area.y);
+        ctx.rotate(area.angle ?? 0);
+        ctx.beginPath();
+        if (area.kind === 'circle') ctx.arc(0,0,area.radius,0,tau);
+        else ctx.rect(-area.extent,-area.radius,area.extent * 2,area.radius * 2);
+        ctx.fillStyle = effect.color;
+        ctx.globalAlpha = amount * (burst ? .65 : .61);
+        ctx.fill();
+        ctx.globalAlpha = burst ? amount : .87;
+        ctx.lineWidth = 1.65 / Math.min(w,h);
+        ctx.strokeStyle = effect.color;
+        if (!burst) ctx.setLineDash([.016,.011]);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
     drawEffect(ctx,e,w,h,scale,projection,settings) {
       const t = e.age/e.life;
       const gold = '#fbe0a3';
       if (e.name === 'sword' || e.name === 'enemyAttack') {
+        if (e.name === 'sword' && e.age < e.delay) return;
         const [x0,y0] = projection(e.from, e.name === 'sword' ? 37 * scale : 20 * scale);
-        const [x1,y1] = projection(e.to, 30 * scale);
+        const [x1,y1] = projection(e.target ?? e.to, 30 * scale);
         const color = e.color ?? '#eb9a83';
         const rain = e.mode === '剑雨';
         const curve = ({ 追踪: -.19, 穿透: 0, 环绕: -.36, 弹射: .15, 分裂: -.12, 爆炸: -.25 })[e.mode] ?? -.08;
+        const lateral = e.mode === '环绕' ? .11 : e.mode === '分裂' ? ((e.variant ?? 0) - 1) * .09 : 0;
         const path = p => rain
           ? [x1 + (p-1)*w*.27, y1 + (p-1)*h*.8]
-          : [x0+(x1-x0)*p + Math.sin(p*Math.PI)*(e.mode === '环绕' ? w*.11 : 0),
+          : [x0+(x1-x0)*p + Math.sin(p*Math.PI)*w*lateral,
              y0+(y1-y0)*p + Math.sin(p*Math.PI)*h*curve];
-        const p = Math.min(1,t*1.4);
+        const p = clamp(e.flight ? (e.age-e.delay)/e.flight : t*1.4,0,1);
         const trace = [];
         for (let i=7;i>=0;i--) trace.push(path(Math.max(0,p-i*.082)));
         const [x,y] = trace.at(-1), [px,py] = trace.at(-2);
-        ctx.globalAlpha = t > .7 ? Math.max(0,(1-t)*2.8) : .96;
+        ctx.globalAlpha = p === 1 ? Math.min(.96,(e.life-e.age)/.16) : .96;
         if (settings.quality !== '低') {
           ctx.shadowBlur = 13;
           ctx.shadowColor = color;
           line(ctx,trace,color,3.1*scale);
         }
-        line(ctx,trace,'#f6fff2',1.3*scale);
-        if (x !== px || y !== py) blade(ctx,x,y,Math.atan2(y-py,x-px),(rain?29:20)*scale,color,settings.quality !== '低');
+        line(ctx,trace,e.accent ?? '#f6fff2',e.art?2.0*scale:1.3*scale);
+        if (x !== px || y !== py) {
+          const angle = Math.atan2(y-py,x-px);
+          if (e.art) drawArtProjectile(ctx,e.art,x,y,angle,(e.sprite ? 41 : rain ? 33 : 27)*scale,
+            e.sprite && this.textures.exists(e.sprite) ? this.textures.get(e.sprite).getSourceImage() : null);
+          else blade(ctx,x,y,angle,(rain?29:20)*scale,color,settings.quality !== '低');
+        }
         ctx.shadowBlur = 0;
         if (p === 1) oval(ctx,x1,y1,(7+11*t)*scale,(7+11*t)*scale,null,color,1.4);
+      } else if (e.name === 'dangerBurst') {
+        this.drawDanger(ctx,e,w,h,t,true);
       } else if (e.name === 'lightning') {
         const [x,y] = projection(center);
         const color = e.guarded ? '#ffedb7' : '#d4aaff';
@@ -329,9 +419,9 @@ export function mountBattleScene(engine, root) {
         ctx.shadowBlur = 0;
       } else {
         const [x,y] = projection(e.x === undefined ? center : e);
-        const r = (e.name === 'ultimate' ? w*.37 : e.name === 'dangerBurst' ? w*e.radius : 55*scale)*Math.max(.1,t);
+        const r = (e.name === 'ultimate' ? w*.37 : 55*scale)*Math.max(.1,t);
         ctx.globalAlpha = 1-t;
-        const tint = e.name === 'dangerBurst' || e.name === 'defeat' ? '#ee9c77' : gold;
+        const tint = e.name === 'defeat' ? '#ee9c77' : gold;
         oval(ctx,x,y,r,r*.39,null,tint,2.4*scale);
         if (e.name === 'ultimate') {
           for (let i=0;i<17;i++) {

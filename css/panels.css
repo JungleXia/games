@@ -42,3 +42,9 @@ dialog p{color:#566a5e;font-size:14px;line-height:1.65;margin:6px 0}
 .panel-page>.card-actions{margin:0 0 13px}
 .settings-row>label{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sword-banner img{width:95px;height:95px;margin:auto}
+.training-select{display:flex;align-items:center;gap:10px;margin:3px 0 10px;color:#3c584c;font-size:13px}
+.training-select select{flex:1;max-width:100%}
+.training-canvas{display:block;width:100%;height:clamp(158px,47vw,210px);margin-bottom:8px;border-radius:7px;border:1px solid #b49a6c;background:radial-gradient(ellipse at 48% 71%,#375854,#223b3d 55%,#192d36);cursor:crosshair;touch-action:manipulation}
+.training-details p{font-variant-numeric:tabular-nums;color:#354d42}
+.training-details p:first-child{font-weight:680}
+.training-help{padding-bottom:7px}

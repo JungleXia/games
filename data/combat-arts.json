@@ -1,0 +1,60 @@
+{
+  "swords": {
+    "sword-0": {"label": "普通飞剑", "style": "silver-cut", "color": "#82e7d8", "accent": "#fff4ce", "geometry": "single", "power": 1, "targets": 1, "radius": 0, "cooldown": 0, "mode": "追踪", "motifs": 3},
+    "sword-1": {"label": "寒冰剑", "style": "frost-bloom", "color": "#79dcff", "accent": "#e7fbff", "geometry": "radius", "power": 0.94, "targets": 3, "radius": 0.105, "cooldown": 0, "mode": "环绕", "slow": [0.55, 2.2], "motifs": 6},
+    "sword-2": {"label": "烈焰剑", "style": "fire-ring", "color": "#ff7a31", "accent": "#ffdc75", "geometry": "radius", "power": 1.04, "targets": 4, "radius": 0.15, "cooldown": 0, "mode": "爆炸", "burn": [0.16, 3, 0.56], "motifs": 9},
+    "sword-3": {"label": "雷霆剑", "style": "chain-bolt", "color": "#b18bff", "accent": "#e8ddff", "geometry": "chain", "power": 1.14, "targets": 4, "radius": 0.23, "cooldown": 0, "mode": "弹射", "crit": 0.06, "motifs": 4},
+    "sword-4": {"label": "金罡剑", "style": "gold-lance", "color": "#efba4e", "accent": "#fff3a6", "geometry": "line", "power": 1.26, "targets": 4, "radius": 0.055, "cooldown": 0, "mode": "穿透", "reach": 0.49, "pierce": 0.35, "motifs": 5},
+    "sword-5": {"label": "血煞剑", "style": "blood-crescent", "color": "#fc5379", "accent": "#ffc7c5", "geometry": "fan", "power": 1.12, "targets": 4, "radius": 0.3, "cooldown": 0, "mode": "分裂", "angle": 0.65, "drain": 0.16, "motifs": 4},
+    "sword-6": {"label": "空灵剑", "style": "cloud-rain", "color": "#92e9ff", "accent": "#e1fff5", "geometry": "radius", "power": 1.1, "targets": 5, "radius": 0.21, "cooldown": 0, "mode": "剑雨", "falloff": 0.72, "motifs": 11},
+    "sword-7": {"label": "混沌剑", "style": "void-spiral", "color": "#a08bff", "accent": "#f6a3ff", "geometry": "radius", "power": 1.22, "targets": 5, "radius": 0.17, "cooldown": 0, "mode": "爆炸", "expose": [0.18, 2.3], "motifs": 7}
+  },
+  "artifacts": {
+    "fire": {"label": "离焰焚空", "style": "phoenix", "color": "#ff6c35", "accent": "#ffe08d", "geometry": "fan", "power": 1.75, "targets": 6, "radius": 0.59, "cooldown": 8.8, "mode": "分裂", "angle": 0.5, "burn": [0.2, 3, 0.55], "motifs": 13},
+    "mirror": {"label": "镜光护阵", "style": "mirror-beam", "color": "#ffe0a0", "accent": "#c5fff0", "geometry": "line", "power": 0.92, "targets": 4, "radius": 0.075, "cooldown": 9.5, "mode": "穿透", "reach": 0.64, "guard": [0.25, 4], "heal": 0.035, "motifs": 8},
+    "thunder": {"label": "五雷破邪", "style": "five-thunder", "color": "#ba8bff", "accent": "#fff5ff", "geometry": "radius", "power": 1.9, "targets": 5, "radius": 0.23, "cooldown": 9.8, "mode": "剑雨", "pierce": 0.38, "motifs": 5},
+    "array": {"label": "两仪护宗", "style": "taiji-field", "color": "#81ead8", "accent": "#ffe6a0", "geometry": "radius", "power": 1.18, "targets": 8, "radius": 0.29, "cooldown": 11, "mode": "环绕", "areaAt": "self", "slow": [0.61, 3.2], "guard": [0.31, 4], "motifs": 8},
+    "twin": {"label": "紫青同辉", "style": "twin-cross", "color": "#9cf2d9", "accent": "#ba8dff", "geometry": "chain", "power": 1.67, "targets": 5, "radius": 0.31, "cooldown": 8.3, "mode": "弹射", "falloff": 0.78, "boost": [0.17, 4], "motifs": 2}
+  },
+  "skills": {
+    "skill-0": {"label": "飞剑术", "style": "jade-comet", "color": "#6ef1b5", "accent": "#e8ffe1", "geometry": "single", "power": 1.35, "targets": 1, "radius": 0, "cooldown": 5.0, "mode": "追踪", "motifs": 4},
+    "skill-1": {"label": "分光诀", "style": "prism-fan", "color": "#91efff", "accent": "#c8b3ff", "geometry": "fan", "power": 0.93, "targets": 5, "radius": 0.38, "cooldown": 6.0, "mode": "分裂", "angle": 0.9, "motifs": 5},
+    "skill-2": {"label": "剑气诀", "style": "razor-line", "color": "#f5d98b", "accent": "#fffbd9", "geometry": "line", "power": 1.37, "targets": 4, "radius": 0.056, "cooldown": 6.9, "mode": "穿透", "reach": 0.49, "pierce": 0.48, "motifs": 6},
+    "skill-3": {"label": "烈焰诀", "style": "fire-pillar", "color": "#ff723c", "accent": "#ffecaa", "geometry": "radius", "power": 1.13, "targets": 4, "radius": 0.17, "cooldown": 7.1, "mode": "爆炸", "burn": [0.24, 4, 0.48], "motifs": 8},
+    "skill-4": {"label": "五行诀", "style": "element-wheel", "color": "#82dfa7", "accent": "#f5d894", "geometry": "radius", "power": 0.97, "targets": 6, "radius": 0.23, "cooldown": 8.6, "mode": "环绕", "slow": [0.76, 2.0], "motifs": 5},
+    "skill-5": {"label": "雷法", "style": "sky-bolt", "color": "#cf8eff", "accent": "#fafdff", "geometry": "radius", "power": 1.57, "targets": 3, "radius": 0.103, "cooldown": 7.7, "mode": "剑雨", "crit": 0.24, "motifs": 3},
+    "skill-6": {"label": "金钟诀", "style": "gold-bell", "color": "#fac85c", "accent": "#fff3bd", "geometry": "radius", "power": 0.76, "targets": 5, "radius": 0.215, "cooldown": 8.7, "mode": "环绕", "areaAt": "self", "guard": [0.28, 3.6], "motifs": 10},
+    "skill-7": {"label": "净心诀", "style": "clear-wave", "color": "#a3ffed", "accent": "#eefee0", "geometry": "radius", "power": 0.65, "targets": 5, "radius": 0.25, "cooldown": 8.1, "mode": "环绕", "areaAt": "self", "heal": 0.082, "motifs": 3},
+    "skill-8": {"label": "莲台诀", "style": "lotus", "color": "#f8abd9", "accent": "#fff1c4", "geometry": "radius", "power": 0.9, "targets": 6, "radius": 0.205, "cooldown": 8.9, "mode": "爆炸", "heal": 0.035, "boost": [0.12, 4], "motifs": 8},
+    "skill-9": {"label": "血煞诀", "style": "crimson-scissors", "color": "#ff5b70", "accent": "#f9c388", "geometry": "fan", "power": 1.23, "targets": 4, "radius": 0.47, "cooldown": 6.8, "mode": "分裂", "angle": 0.59, "drain": 0.22, "motifs": 3},
+    "skill-10": {"label": "吸灵诀", "style": "soul-vortex", "color": "#ad8aff", "accent": "#ec9dd8", "geometry": "radius", "power": 0.85, "targets": 5, "radius": 0.18, "cooldown": 7.2, "mode": "环绕", "drain": 0.38, "motifs": 7},
+    "skill-11": {"label": "噬影诀", "style": "ink-steps", "color": "#ca9dff", "accent": "#5b4a8b", "geometry": "chain", "power": 1.04, "targets": 4, "radius": 0.25, "cooldown": 5.8, "mode": "弹射", "expose": [0.22, 3], "motifs": 5},
+    "skill-12": {"label": "阵法诀", "style": "square-grid", "color": "#85f4d4", "accent": "#fff0b0", "geometry": "radius", "power": 1.07, "targets": 7, "radius": 0.26, "cooldown": 9.1, "mode": "环绕", "areaAt": "self", "boost": [0.23, 3.6], "motifs": 4},
+    "skill-13": {"label": "御剑诀", "style": "talisman-rain", "color": "#dce79b", "accent": "#ffe2a0", "geometry": "radius", "power": 1, "targets": 5, "radius": 0.2, "cooldown": 6.5, "mode": "剑雨", "motifs": 7},
+    "skill-14": {"label": "玄印诀", "style": "seal-stamp", "color": "#ff9976", "accent": "#ffe7b0", "geometry": "radius", "power": 1.2, "targets": 4, "radius": 0.153, "cooldown": 7.6, "mode": "爆炸", "slow": [0.5, 1.65], "guard": [0.16, 2.7], "motifs": 4},
+    "skill-15": {"label": "缩地诀", "style": "portal-hop", "color": "#7fe5ee", "accent": "#a891ff", "geometry": "chain", "power": 1.16, "targets": 3, "radius": 0.29, "cooldown": 5.9, "mode": "弹射", "boost": [0.12, 2.8], "motifs": 3},
+    "skill-16": {"label": "剑遁术", "style": "blink-slash", "color": "#d9afff", "accent": "#e6ffff", "geometry": "line", "power": 1.56, "targets": 4, "radius": 0.064, "cooldown": 6.7, "mode": "穿透", "reach": 0.62, "crit": 0.15, "motifs": 5},
+    "skill-17": {"label": "虚空诀", "style": "star-collapse", "color": "#b8a1fd", "accent": "#ffb8ec", "geometry": "radius", "power": 1.44, "targets": 7, "radius": 0.203, "cooldown": 9.4, "mode": "爆炸", "expose": [0.25, 2.5], "motifs": 11}
+  },
+  "characters": {
+    "0": {"label": "青云一剑", "style": "mountain-cleave", "color": "#7febd8", "accent": "#fff0a5", "geometry": "line", "power": 1.4, "targets": 3, "radius": 0.049, "cooldown": 5.5, "mode": "穿透", "reach": 0.42, "pierce": 0.3, "motifs": 4},
+    "1": {"label": "凝霜诀", "style": "frost-spear", "color": "#a5efff", "accent": "#e4fcff", "geometry": "fan", "power": 0.93, "targets": 4, "radius": 0.44, "cooldown": 6.8, "mode": "分裂", "angle": 0.64, "slow": [0.43, 2.7], "motifs": 7},
+    "2": {"label": "赤鸾符", "style": "red-feather", "color": "#ff8460", "accent": "#ffcf7b", "geometry": "radius", "power": 1.05, "targets": 5, "radius": 0.172, "cooldown": 6.9, "mode": "爆炸", "burn": [0.18, 3, 0.55], "motifs": 8},
+    "3": {"label": "金钟护体", "style": "monk-dome", "color": "#ffdd85", "accent": "#edf7b4", "geometry": "radius", "power": 0.63, "targets": 5, "radius": 0.225, "cooldown": 7.7, "mode": "环绕", "areaAt": "self", "guard": [0.21, 3.3], "heal": 0.035, "motifs": 6},
+    "4": {"label": "引灵续命", "style": "healing-links", "color": "#ed99ff", "accent": "#b3ffdb", "geometry": "chain", "power": 0.88, "targets": 4, "radius": 0.26, "cooldown": 7.1, "mode": "弹射", "drain": 0.27, "motifs": 4},
+    "5": {"label": "破虚剑影", "style": "hollow-split", "color": "#a9d1ff", "accent": "#edd2ff", "geometry": "line", "power": 1.5, "targets": 4, "radius": 0.057, "cooldown": 6.2, "mode": "穿透", "reach": 0.55, "crit": 0.13, "motifs": 6}
+  },
+  "combos": {
+    "skill-0+skill-1": {"label": "飞剑分裂", "style": "mirror-shards", "color": "#9fe9e1", "accent": "#fff1a4", "geometry": "fan", "power": 1.24, "targets": 7, "radius": 0.5, "cooldown": 12, "mode": "分裂", "angle": 0.98, "motifs": 9},
+    "skill-3+skill-4": {"label": "火焰剑雨", "style": "ember-storm", "color": "#ff6538", "accent": "#ffc04f", "geometry": "radius", "power": 1.62, "targets": 8, "radius": 0.3, "cooldown": 14, "mode": "剑雨", "burn": [0.22, 4, 0.45], "motifs": 14},
+    "skill-5+skill-2": {"label": "雷霆飞剑", "style": "lightning-net", "color": "#c97dff", "accent": "#fbffc1", "geometry": "chain", "power": 1.61, "targets": 7, "radius": 0.34, "cooldown": 13, "mode": "弹射", "pierce": 0.3, "motifs": 7},
+    "skill-15+skill-16": {"label": "瞬移攻击", "style": "cross-portal", "color": "#98e9ff", "accent": "#dfb8ff", "geometry": "line", "power": 1.92, "targets": 6, "radius": 0.09, "cooldown": 12, "mode": "穿透", "reach": 0.75, "crit": 0.18, "motifs": 9},
+    "skill-9+skill-10": {"label": "击杀吸血", "style": "scarlet-drain", "color": "#ff4e73", "accent": "#ffc1cd", "geometry": "radius", "power": 1.2, "targets": 6, "radius": 0.225, "cooldown": 13, "mode": "环绕", "drain": 0.42, "motifs": 6},
+    "skill-12+skill-13": {"label": "阵法增幅", "style": "rune-crown", "color": "#a4ffc9", "accent": "#f9db7c", "geometry": "radius", "power": 1.24, "targets": 8, "radius": 0.3, "cooldown": 14, "mode": "剑雨", "areaAt": "self", "boost": [0.27, 4.5], "motifs": 12}
+  },
+  "specials": {
+    "ultimate": {"label": "万剑归宗", "style": "heaven-rain", "color": "#ffe39a", "accent": "#ffffda", "geometry": "field", "power": 1, "targets": 12, "radius": 1, "cooldown": 24, "mode": "剑雨", "falloff": 1, "motifs": 22},
+    "beast": {"label": "灵兽扑击", "style": "beast-claw", "color": "#a9f1b6", "accent": "#eaffac", "geometry": "fan", "power": 0.79, "targets": 3, "radius": 0.29, "cooldown": 1.25, "mode": "爆炸", "angle": 0.66, "motifs": 3},
+    "trial": {"label": "九雷渡劫", "style": "trial-bolt", "color": "#ce99ff", "accent": "#fff4ff", "geometry": "radius", "power": 0, "targets": 1, "radius": 0.22, "cooldown": 1.05, "mode": "剑雨", "motifs": 9}
+  }
+}

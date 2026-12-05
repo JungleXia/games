@@ -37,7 +37,6 @@ export class RewardSystem {
       } else progression.addItem('shard', 2);
       const sword = this.config.swords[1 + index % (this.config.swords.length - 1)];
       progression.addItem(sword.id);
-      audience.settle();
       progression.rollSkills();
       this.engine.say(enemy.name + ' 已伏诛 · 灵石 +' + stones + ' · 获得' + sword.name, 'sys');
     } else if (enemy.drop === 'elite') {
@@ -57,7 +56,10 @@ export class RewardSystem {
     stages.bossCheckpoint = null;
     this.engine.progression.metric('cleared');
     this.engine.progression.heal(this.engine.progression.maxHp * this.config.balance.battle.stageRecover);
-    if (completed % this.config.balance.battle.bossEvery === 0) this.state.sect.ranks = {};
+    if (completed % this.config.balance.battle.bossEvery === 0) {
+      this.engine.audience.settle(completed);
+      this.state.sect.ranks = {};
+    }
     this.engine.say('第 ' + completed + ' 关告捷 · 灵石 +' + stones, 'sys');
     this.engine.banner('第 ' + completed + ' 关 · 告捷');
     this.engine.commit();

@@ -82,6 +82,10 @@ export function validateAndMigrate(input, config) {
   const validRank = rank => plain(rank) && ['damage','kills','heal','summon','assist'].every(key => number(rank[key]));
   for (const [name, rank] of Object.entries(sect.ranks)) requireValid(name.length <= 24 && validRank(rank), '战功');
   requireValid(Array.isArray(sect.mvp) && sect.mvp.length <= 3 && sect.mvp.every(row => plain(row) && typeof row.name === 'string' && row.name.length <= 24 && validRank(row) && number(row.score)), 'MVP');
+  sect.mvpStage ??= sect.mvp.length ? Math.floor(stages.cleared / balance.battle.bossEvery) * balance.battle.bossEvery : 0;
+  requireValid(whole(sect.mvpStage, 0, stages.cleared) && sect.mvpStage % balance.battle.bossEvery === 0, 'MVP关卡');
+  sect.giftCooldowns ??= {};
+  record(sect.giftCooldowns, config.gifts.map(gift => gift.id), value => whole(value, 0, 8640000000000000), '礼物冷却');
   for (const key of metrics) requireValid(whole(sect.metrics?.[key]) && whole(achievements.daily?.[key]), '任务计数');
   requireValid(typeof achievements.day === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(achievements.day) && Array.isArray(achievements.claimed) &&
     achievements.claimed.length <= 80 && achievements.claimed.every(id => config.tasks.some(task => task.id === id)), '任务领取');

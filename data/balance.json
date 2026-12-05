@@ -44,6 +44,15 @@
     "startDelay": 0,
     "waveSpacing": 10,
     "bossWard": 60,
+    "swordFlight": {
+      "追踪": 0.30,
+      "环绕": 0.38,
+      "爆炸": 0.32,
+      "弹射": 0.22,
+      "穿透": 0.22,
+      "分裂": 0.30,
+      "剑雨": 0.36
+    },
     "maxLogs": 80,
     "maxNormalHit": 0.065,
     "maxBossHit": 0.043,
