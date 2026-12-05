@@ -8,7 +8,14 @@
     "cap": 0.98,
     "speed": 1,
     "tint": "#efdba5",
-    "sprite": "char_sword_001"
+    "sprite": "char_sword_001",
+    "trajectory": {
+      "kind": "direct",
+      "label": "直贯",
+      "flight": 0.87,
+      "sway": 0.22
+    },
+    "aspect": "青衡"
   },
   {
     "id": 1,
@@ -19,7 +26,14 @@
     "cap": 1.15,
     "speed": 1.05,
     "tint": "#a5e4df",
-    "sprite": "char_sword_002"
+    "sprite": "char_sword_002",
+    "trajectory": {
+      "kind": "orbit",
+      "label": "寒月回旋",
+      "flight": 1.18,
+      "sway": 0.78
+    },
+    "aspect": "寒魄"
   },
   {
     "id": 2,
@@ -30,7 +44,14 @@
     "cap": 1.06,
     "speed": 0.95,
     "tint": "#efb4a0",
-    "sprite": "char_sword_003"
+    "sprite": "char_sword_003",
+    "trajectory": {
+      "kind": "plunge",
+      "label": "鸾火坠击",
+      "flight": 1.09,
+      "sway": 1.07
+    },
+    "aspect": "丹翎"
   },
   {
     "id": 3,
@@ -41,7 +62,14 @@
     "cap": 0.9,
     "speed": 0.96,
     "tint": "#deead4",
-    "sprite": "char_sword_004"
+    "sprite": "char_sword_004",
+    "trajectory": {
+      "kind": "arc",
+      "label": "钟鸣长弧",
+      "flight": 1.13,
+      "sway": 0.92
+    },
+    "aspect": "山钟"
   },
   {
     "id": 4,
@@ -52,7 +80,14 @@
     "cap": 1,
     "speed": 1.02,
     "tint": "#d1b7e7",
-    "sprite": "char_sword_005"
+    "sprite": "char_sword_005",
+    "trajectory": {
+      "kind": "weave",
+      "label": "游丝蛇行",
+      "flight": 1.12,
+      "sway": 0.85
+    },
+    "aspect": "幽丝"
   },
   {
     "id": 5,
@@ -63,6 +98,13 @@
     "cap": 1.18,
     "speed": 1.1,
     "tint": "#abd2eb",
-    "sprite": "char_sword_006"
+    "sprite": "char_sword_006",
+    "trajectory": {
+      "kind": "blink",
+      "label": "折空突刺",
+      "flight": 0.91,
+      "sway": 0.92
+    },
+    "aspect": "折星"
   }
 ]

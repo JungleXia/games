@@ -46,7 +46,28 @@ export const artRecipes = {
   'rune-crown':['grid','elements','runeRing'],
   'heaven-rain':['rain','rings','stars','rays'],
   'beast-claw':['claws','mist','sparks'],
-  'trial-bolt':['bolts','runeRing','shield']
+  'trial-bolt':['bolts','runeRing','shield'],
+  'wolf-fangs':['fangs','claws'],
+  'bat-rake':['wings','claws','mist'],
+  'venom-pool':['poison','rings'],
+  'fox-gale':['waves','frostRing','petals'],
+  'stone-crush':['rubble','shock'],
+  'web-trap':['web','runeRing'],
+  'rust-borer':['spines','lance','embers'],
+  'mantis-sickles':['shear','cross'],
+  'ape-quake':['rubble','rings','shock'],
+  'willow-bind':['roots','mist'],
+  'tiger-roar':['waves','fangs','shock'],
+  'fire-feathers':['wings','fire','rain'],
+  'stag-ice':['spines','crystals','frostRing'],
+  'soul-cleaver':['shear','void','lance'],
+  'tortoise-break':['rubble','shell','lance'],
+  'boss-brush':['crescent','cut','embers'],
+  'dragon-surge':['waves','lance','mist'],
+  'demon-spark':['flameSpire','void'],
+  'demon-rift':['shear','rubble','crescent','rays'],
+  'dragon-tide':['waves','spines','shock','mist'],
+  'nether-embers':['flameSpire','spiral','runeRing','embers']
 };
 
 function stroke(ctx, points, color, width = 2) {
@@ -331,12 +352,86 @@ const layers = {
       ctx.beginPath();ctx.moveTo(-f.r*.88,n*11-10);ctx.quadraticCurveTo(0,n*12+4,f.r*.86,n*12+22);
       ctx.strokeStyle=n===0?f.accent:f.color;ctx.lineWidth=n===0?4:3;ctx.stroke();
     }
+  },
+  fangs(ctx,f) {
+    for (const side of [-1,1]) {
+      for (let row=0;row<4;row++) {
+        const x=(row-1.5)*f.r*.36, y=side*f.r*.48;
+        polygon(ctx,[[x-f.r*.13,y],[x+f.r*.09,y],[x+f.r*.14,y-side*f.r*.41]],row%2?f.color:f.accent);
+      }
+    }
+  },
+  waves(ctx,f) {
+    for(let n=1;n<=4;n++){
+      ctx.beginPath();
+      ctx.moveTo(-f.r*.96,-f.r*.47+n*f.r*.21);
+      ctx.bezierCurveTo(-f.r*.32,-f.r*.98+n*f.r*.20,f.r*.30,f.r*.06+n*f.r*.18,f.r*.98,-f.r*.57+n*f.r*.19);
+      ctx.lineWidth=2+n*.7;ctx.strokeStyle=n%2?f.color:f.accent;ctx.stroke();
+    }
+  },
+  poison(ctx,f) {
+    for (let row=0;row<6;row++) {
+      const angle=row*2.399+f.t, r=f.r*(.3+(row%3)*.2);
+      const x=Math.cos(angle)*r,y=Math.sin(angle)*r*.53-f.t*12;
+      ellipse(ctx,x,y,4+f.r*.085,3+f.r*.065,row%2?f.color:f.accent,2.6);
+    }
+  },
+  rubble(ctx,f) {
+    for(let n=0;n<7;n++){
+      const a=n*tau/7+f.t*.31,r=f.r*(.26+f.t*.57);
+      const x=Math.cos(a)*r,y=Math.sin(a)*r*.49;
+      const s=f.r*(.08+(n%3)*.04);
+      polygon(ctx,[[x-s,y],[x-s*.4,y-s],[x+s*.4,y-s*.7],[x+s,y+s*.4],[x-s*.2,y+s]],n%3?f.color:f.accent);
+    }
+  },
+  web(ctx,f) {
+    for(let n=0;n<8;n++){
+      const a=n*tau/8;
+      stroke(ctx,[[0,0],[Math.cos(a)*f.r,Math.sin(a)*f.r*.64]],f.accent,1.2);
+    }
+    for(const radius of [.3,.56,.88]) {
+      const points=Array.from({ length:9 },(_,i)=>[Math.cos(i*tau/8)*f.r*radius,Math.sin(i*tau/8)*f.r*radius*.64]);
+      stroke(ctx,points,f.color,2);
+    }
+  },
+  roots(ctx,f) {
+    for(let n=0;n<6;n++){
+      const x=(n-2.5)*f.r*.3;
+      const bend=Math.sin(n*2.1)*f.r*.21;
+      stroke(ctx,[[x,f.r*.53],[x+bend,.16*f.r],[x-bend,-.21*f.r],[x+bend,-.54*f.r]],f.color,3.6);
+      stroke(ctx,[[x+bend,.16*f.r],[x+f.r*.22,.12*f.r],[x+f.r*.27,-.06*f.r]],f.accent,1.6);
+    }
+  },
+  spines(ctx,f) {
+    for(let n=0;n<6;n++){
+      const x=(n-2.5)*f.r*.29, y=Math.cos(n)*f.r*.15;
+      polygon(ctx,[[x-f.r*.085,y],[x+f.r*.049,y-f.r*(.31+(n%3)*.13)],[x+f.r*.09,y+.05*f.r]],n%2?f.accent:f.color);
+    }
+  },
+  shear(ctx,f) {
+    for(const side of [-1,1]){
+      ctx.beginPath();ctx.moveTo(-f.r*.8,side*f.r*.49);
+      ctx.quadraticCurveTo(-f.r*.05,-side*f.r*.26,f.r*.91,side*f.r*.26);
+      ctx.strokeStyle=side===1?f.accent:f.color;ctx.lineWidth=4;ctx.stroke();
+    }
+  },
+  shell(ctx,f) {
+    for (const x of [-.32,.32]) {
+      const points=Array.from({length:7},(_,i)=>[f.r*(x+.41*Math.cos(i*tau/6)),f.r*.37*Math.sin(i*tau/6)]);
+      stroke(ctx,points,f.accent,3);
+    }
+  },
+  flameSpire(ctx,f) {
+    for (let n=0;n<4;n++) {
+      const x=(n-1.5)*f.r*.35, size=f.r*(.63+(n%3)*.13);
+      polygon(ctx,[[x-size*.15,0],[x+size*.13,-size*.32],[x-size*.04,-size],[x+size*.34,-size*.29],[x+size*.19,0]],n%2?f.accent:f.color);
+    }
   }
 };
 
 const directed = new Set(['line','fan']);
 
-export function drawArtImpact(ctx,visual,width,height,time,quality = '高') {
+export function drawArtImpact(ctx,visual,width,height,time,quality = '高',texture) {
   const { art, center, origin, aim, marks } = visual;
   const progress = Math.min(1,Math.max(0,time));
   const size = Math.min(width,height);
@@ -352,8 +447,33 @@ export function drawArtImpact(ctx,visual,width,height,time,quality = '高') {
   ctx.lineJoin='round';
   ctx.shadowColor=art.color;
   ctx.shadowBlur=quality==='高'?12:0;
+  if (texture?.width && texture.height) {
+    const extent=radius*(1.3+progress*.6);
+    const scale=Math.min(extent*2.18/texture.width,extent*1.75/texture.height);
+    const tw=texture.width*scale, th=texture.height*scale;
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    ctx.globalAlpha*=quality==='低'?.56:.84;
+    ctx.shadowBlur=0;
+    ctx.drawImage(texture,-tw/2,-th*.6,tw,th);
+    ctx.restore();
+  }
   const spec = { r:radius*(.69+progress*.58), t:progress, color:art.color, accent:art.accent,
     count:quality==='低'?Math.min(art.motifs,6):art.motifs, marks: marks.map(mark => [mark.x*width-x,mark.y*height-y]) };
   for (const layer of artRecipes[art.style]) layers[layer](ctx,spec);
   ctx.restore();
+}
+
+export function drawMonsterImpact(ctx,cast,width,height,progress,quality,texture) {
+  const { profile } = cast;
+  for (const area of cast.areas) {
+    const center = area.kind === 'fan' ? { x:area.x+Math.cos(area.angle)*area.radius*.58,
+      y:area.y+Math.sin(area.angle)*area.radius*.58 } : { x:area.x,y:area.y };
+    const directed = area.kind === 'band' || area.kind === 'fan';
+    const angle = area.angle ?? cast.heading;
+    const aim = { x:center.x+Math.cos(angle)*.13, y:center.y+Math.sin(angle)*.13 };
+    const art = { style:profile.style, color:profile.color, accent:profile.accent, motifs:5,
+      geometry:directed ? 'line' : 'radius', radius:area.kind==='band' ? area.radius*1.12 : area.radius };
+    drawArtImpact(ctx,{ art, center, origin:center, aim, marks:[] },width,height,progress,quality,texture);
+  }
 }

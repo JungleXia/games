@@ -34,14 +34,14 @@ try {
   if (!esbuild) throw new Error('Pass the path of an esbuild executable.');
   execFileSync(resolve(esbuild),['js/main.js','--bundle','--format=iife','--target=es2022','--charset=utf8','--minify','--outfile=' + bundle],{ cwd:root,stdio:'inherit' });
   const assets = {};
-  for (const directory of ['characters','monsters','bosses','swords','artifacts']) {
+  for (const directory of ['characters','monsters','bosses','swords','artifacts','effects']) {
     for (const file of await readdir(join(root,'assets',directory))) {
       const path = 'assets/' + directory + '/' + file;
       if (file.endsWith('.webp')) assets[path] = await inline(path);
     }
   }
   const settings = Object.fromEntries(await Promise.all(configFiles.map(async name => [name, JSON.parse(await read('data/' + name + '.json'))])));
-  const sheetNames = ['main','battle','panels'];
+  const sheetNames = ['main','battle','panels','mobile-art'];
   const sheets = [];
   for (const name of sheetNames) {
     let css = await read('css/' + name + '.css');

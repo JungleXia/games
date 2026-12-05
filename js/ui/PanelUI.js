@@ -41,9 +41,9 @@ export class PanelUI {
     const catalog = this.config.characters;
     const cards = filter === '名册' ? catalog.map(profile => card(profile.name,'users',
       '<div class="character-banner"><img src="' + assetUrl('assets/characters/' + profile.sprite + '.webp') + '" alt="" loading="lazy"></div>' +
-      meta(profile.role + ' · ' + profile.skill) + text(profile.description) +
+      meta(profile.role + ' · ' + profile.skill) + text(profile.description) + text('灵相 '+profile.aspect+' · '+profile.trajectory.label) +
       text(this.state.characters.some(member => member.type === profile.id) ? '已招募' : '发送「加入」可招募后续弟子。') +
-      actions(button('预览绝技','training',profile.id,'characters'))))
+      actions(button('预览绝技','training',profile.id,'characters'),button('预览弹道','training',profile.id,'trajectories'))))
       : roster.map(member => {
         const profile = byId(catalog,member.type);
         const { attack,hp,defense,speed,crit,count } = this.progression.fighter(member);
@@ -55,7 +55,7 @@ export class PanelUI {
         return card(profile.name,'users',
           '<div class="character-banner"><img src="' + assetUrl('assets/characters/' + profile.sprite + '.webp') + '" alt="" loading="lazy"></div>' +
           meta('#' + member.id + ' · ' + member.owner + ' · ' + (member.active ? '出战' : '待命') + ' · ' + this.config.balance.cultivation.realms[member.realm] + ' · 等级 ' + member.level) +
-          text(profile.role + ' · ' + profile.skill + '。' + profile.description) + text(description) +
+          text(profile.role + ' · ' + profile.skill + '。' + profile.description) + text(description) + text('灵相 '+profile.aspect+' · '+profile.trajectory.label) +
           '<div class="card-controls">' +
           select('飞剑','sword',member.id,swords.map(sword => [sword.id,sword.name]),member.sword) +
           select('法宝','artifact',member.id,[['','未装备'],...artifacts.map(item => [item.id,item.name])],member.artifact) +
@@ -63,7 +63,7 @@ export class PanelUI {
           actions(button('升级 · ' + format(this.progression.memberCost(member)) + ' 灵石','member',member.id,'level','primary',member.level >= 100),
             button('弟子突破','member',member.id,'realm','secondary',member.realm >= this.state.player.realm),
             button(member.active ? '改为待命' : '设为出战','member',member.id,'active','secondary',member.active && active.length === 1),
-            button('预览绝技','training',profile.id,'characters')));
+            button('预览绝技','training',profile.id,'characters'),button('预览弹道','training',profile.id,'trajectories')));
       });
     return this.layout('characters','青云弟子',this.state.characters.length + ' 名已招募 · ' + active.length + ' 名出战',cards.join('') || empty('暂无符合条件的弟子。'),
       ['全部','出战','待命','名册']);

@@ -32,10 +32,18 @@ export function prepareBossSkill(enemy, front) {
 export function insideDanger(point, area, padding = 0) {
   const x = point.x - area.x;
   const y = point.y - area.y;
-  if (area.kind === 'circle') return Math.hypot(x, y) < area.radius + padding;
+  const distance = Math.hypot(x,y);
+  if (area.kind === 'circle') return distance <= area.radius + padding;
+  if (area.kind === 'annulus') return distance <= area.radius+padding && distance >= area.inner-padding;
+  if (area.kind === 'fan') {
+    if (distance > area.radius+padding) return false;
+    if (distance <= padding || distance < .001) return true;
+    const difference = Math.atan2(y,x)-area.angle;
+    return Math.abs(Math.atan2(Math.sin(difference),Math.cos(difference))) <= area.halfAngle + Math.atan2(padding,distance);
+  }
   const along = x * Math.cos(area.angle) + y * Math.sin(area.angle);
   const across = -x * Math.sin(area.angle) + y * Math.cos(area.angle);
-  return Math.abs(along) < area.extent + padding && Math.abs(across) < area.radius + padding;
+  return Math.abs(along) <= area.extent + padding && Math.abs(across) <= area.radius + padding;
 }
 
 export function dodgePosition(point, areas) {

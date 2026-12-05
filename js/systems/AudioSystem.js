@@ -18,6 +18,7 @@ export class AudioSystem {
     this.note = 0;
     this.swordWait = 0;
     this.artReady = 0;
+    this.monsterReady = 0;
     engine.events.on('giftEffect', id => this.play(id));
     engine.events.on('lightning', () => this.play('thunder'));
     engine.events.on('defeat', unit => this.play(unit.drop === 'boss' ? 'clear' : 'defeat', .23));
@@ -25,6 +26,7 @@ export class AudioSystem {
     engine.events.on('evade', () => this.play('evade', .16));
     engine.events.on('dangerBurst', () => this.play('danger', .36));
     engine.events.on('artCast', ({ art }) => this.playArt(art));
+    engine.events.on('monsterImpact', cast => this.playMonster(cast));
     engine.events.on('sword', ({ art }) => {
       if (this.swordWait > 0) return;
       this.swordWait = .44;
@@ -75,6 +77,16 @@ export class AudioSystem {
     this.tone(pitch,.14,.027*intensity,warm ? 'triangle' : 'sine',0,art.drain ? .43 : .73);
     this.tone(pitch*(art.guard ? 1.51 : 1.25),.14,.011*intensity,'sine',.054,.94);
     if (art.geometry === 'chain') this.tone(pitch*1.64,.10,.012*intensity,'triangle',.13,.72);
+  }
+
+  playMonster(cast) {
+    if (!this.context || this.context.currentTime < this.monsterReady || !this.engine.state.settings.sound || document.hidden) return;
+    this.monsterReady = this.context.currentTime+.12;
+    const pitch = ({ lane:194, fan:228, fork:303, circle:150, scatter:251, annulus:112 })[cast.profile.shape];
+    const intensity = cast.pulse ? .33 : cast.empowered ? .87 : .53;
+    const type = cast.profile.pierce ? 'sawtooth' : 'triangle';
+    this.tone(pitch,.17,.028*intensity,type,0,cast.profile.windup>.75 ? .37 : .58);
+    if (cast.profile.after) this.tone(pitch*1.25,.12,.013*intensity,'sine',.06,.72);
   }
 
   update(dt) {

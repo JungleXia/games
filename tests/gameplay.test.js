@@ -8,6 +8,9 @@ import { validateAndMigrate } from '../js/database/DataMigration.js';
 import { dodgePosition, insideDanger, prepareBossSkill } from '../js/battle/BossManager.js';
 import { artMultiplier, selectForArt } from '../js/battle/AttackGeometry.js';
 import { artRecipes } from '../js/battle/AttackVisuals.js';
+import { flightPoint, flightTrace } from '../js/battle/FlightPath.js';
+import { effectAsset, effectKeys, effectTexture, surfaceSize } from '../js/battle/ArtAssets.js';
+import { defendersInZones, monsterPose, prepareMonsterSkill } from '../js/battle/MonsterArts.js';
 
 const config = Object.fromEntries(await Promise.all(configFiles.map(async name => {
   const contents = await readFile(new URL('../data/' + name + '.json', import.meta.url),'utf8');
@@ -160,4 +163,100 @@ test('装备的飞剑、法宝、功法和弟子绝技都在正式战斗中触�
   engine.events.on('artCast', shot => moves.add(shot.art.label));
   for (let step=0;step<260;step++) engine.advance(.1);
   for (const label of ['寒冰剑','镜光护阵','飞剑术','青云一剑','飞剑分裂']) assert.ok(moves.has(label),label);
+});
+
+test('六名弟子装备同一飞剑时飞行路线不同，最终均抵达命中点', () => {
+  const from=[100,265], to=[410,173], size={ w:700,h:370 };
+  const paths=config.characters.map(({trajectory}) => {
+    const style={ mode:'追踪',trajectory };
+    assert.deepEqual(flightPoint(from,to,size,style,0).slice(0,2),from);
+    assert.deepEqual(flightPoint(from,to,size,style,1).slice(0,2),to);
+    return [.22,.38,.67,.82].map(p=>flightPoint(from,to,size,style,p).join(':')).join('|');
+  });
+  assert.equal(new Set(paths).size,6);
+  assert.ok(flightTrace(from,to,size,{mode:'追踪',trajectory:config.characters[5].trajectory},.8).segments.length>1);
+});
+
+test('十八种怪物的招式具有独立动作、特效与判定组合', () => {
+  const roster=[...config.monsters,...config.bosses];
+  const catalog=config['monster-arts'];
+  const profiles=roster.map(enemy=>catalog[enemy.id]);
+  const target={ x:.56,y:.67 };
+  assert.equal(Object.keys(catalog).length,18);
+  assert.equal(new Set(profiles.map(art=>art.pose)).size,18);
+  assert.equal(new Set(profiles.map(art=>artRecipes[art.style].join('+'))).size,18);
+  assert.equal(new Set(profiles.map(art=>[art.shape,art.length,art.width,art.damage].join(':'))).size,18);
+  const moves=roster.map(enemy=>prepareMonsterSkill({ ...enemy,x:.36,y:.62,attack:100,phase:1 },target,catalog[enemy.id]));
+  const traces=moves.map(move=>JSON.stringify(monsterPose({ ...move,remaining:move.duration*.47 })));
+  assert.equal(new Set(traces).size,18);
+  for(const enemy of config.bosses) {
+    const cast=prepareMonsterSkill({ ...enemy,x:.36,y:.62,attack:100,phase:3 },target,catalog[enemy.id]);
+    assert.equal(cast.empowered,true);
+    assert.ok(artRecipes[cast.profile.style]);
+  }
+});
+
+test('怪物环形和扇形范围排除安全位置，蛛网命中才减速并持续伤害', async () => {
+  const engine=await start();
+  const { battle }=engine;
+  const catalog=config['monster-arts'];
+  const enemy={ ...config.monsters[8],x:.50,y:.60,attack:100 };
+  const center={ x:.50,y:.60 };
+  const ring=prepareMonsterSkill(enemy,{x:.66,y:.60},catalog[enemy.id]);
+  assert.deepEqual(defendersInZones([center,{ x:.65,y:.60 },{ x:.76,y:.60 }],ring.areas),[{ x:.65,y:.60 }]);
+  const wolf={ ...config.monsters[0],x:.50,y:.60,attack:100 };
+  const fan=prepareMonsterSkill(wolf,{x:.66,y:.60},catalog[wolf.id]);
+  assert.deepEqual(defendersInZones([{ x:.42,y:.60 },{ x:.66,y:.60 },{ x:.54,y:.82 }],fan.areas),[{ x:.66,y:.60 }]);
+  const spider={ ...config.monsters[5],x:.49,y:.55,attack:100 };
+  const cast=prepareMonsterSkill(spider,{x:.56,y:.64},catalog[spider.id]);
+  const defender={ x:.10,y:.10,visible:true };
+  battle.fighters.set(1,defender);
+  assert.equal(battle.resolveMonsterCast(cast),0);
+  assert.equal(battle.fighterTempo(defender),1);
+  Object.assign(defender,cast.aim);
+  assert.ok(battle.resolveMonsterCast(cast)>0);
+  assert.equal(battle.fighterTempo(defender),cast.profile.snare[0]);
+  battle.hazards.push({ ...cast,ticks:2,next:0 });
+  const shield=engine.state.player.hp;
+  battle.updateHazards();
+  assert.ok(engine.state.player.hp<shield);
+  assert.equal(battle.hazards[0].ticks,1);
+});
+
+test('怪物蓄力阶段不扣护盾，命中瞬间才扣除', async () => {
+  const engine=await start();
+  const { battle }=engine;
+  const enemy=battle.spawn(config.monsters[0],0,.50,.57);
+  enemy.next=0;
+  battle.enemies.push(enemy);
+  battle.fighters.set(1,{ x:.56,y:.68,visible:true });
+  const shield=engine.state.player.hp;
+  battle.updateEnemy(enemy,.05);
+  assert.ok(enemy.cast);
+  assert.equal(engine.state.player.hp,shield);
+  battle.updateEnemy(enemy,enemy.cast.duration*.5);
+  assert.equal(engine.state.player.hp,shield);
+  battle.updateEnemy(enemy,enemy.cast.remaining);
+  assert.ok(engine.state.player.hp<shield);
+  assert.ok(enemy.released);
+});
+
+test('所有玩家招式、妖魔招式和狂暴招式都有对应手绘纹理', async () => {
+  const attacks=Object.values(config['combat-arts']).flatMap(Object.values);
+  const creatureArts=Object.values(config['monster-arts']);
+  const styles=[...attacks.map(art=>art.style),...creatureArts.flatMap(art=>[art.style,art.empowered].filter(Boolean))];
+  const textures=new Set(styles.map(effectTexture));
+  assert.deepEqual([...textures].sort(),[...effectKeys].sort());
+  const signatures=await Promise.all([...textures].map(async id => {
+    const bytes=await readFile(new URL('../'+effectAsset(id),import.meta.url));
+    return bytes.toString('ascii',8,12);
+  }));
+  assert.ok(signatures.every(signature=>signature==='WEBP'));
+});
+
+test('高画质的 360 CSS 像素战场可绘制到 1440 像素，并限制大型画布内存', () => {
+  assert.deepEqual(surfaceSize(360,270,4,'高'),{ ratio:4,width:1440,height:1080 });
+  assert.deepEqual(surfaceSize(360,270,4,'标准'),{ ratio:2,width:720,height:540 });
+  const wide=surfaceSize(1100,850,3,'高');
+  assert.ok(wide.width<=1440 && wide.height<=2200 && wide.width*wide.height<=2201500);
 });

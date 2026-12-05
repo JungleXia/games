@@ -1,9 +1,10 @@
+:root{--art-cloud:url("../assets/backgrounds/bg_mountain_001.webp");--art-abyss:url("../assets/backgrounds/bg_mountain_003.webp")}
 .battle-grid{display:grid;grid-template-columns:minmax(0,2.95fr) minmax(274px,1fr);gap:17px;align-items:stretch}
 .left-column,.side-column{display:flex;flex-direction:column;min-width:0;gap:13px}
 .battle-frame{overflow:hidden}
-.arena{position:relative;isolation:isolate;aspect-ratio:2.32;background:#314e4c url("../assets/backgrounds/bg_mountain_001.webp") center 25%/cover no-repeat;color:#f8edcd;overflow:hidden}
+.arena{position:relative;isolation:isolate;aspect-ratio:2.32;background:#314e4c var(--art-cloud) center 25%/cover no-repeat;color:#f8edcd;overflow:hidden}
 .arena[data-scene="1"]{background-image:url("../assets/backgrounds/bg_mountain_002.webp")}
-.arena[data-scene="2"]{background-image:url("../assets/backgrounds/bg_mountain_003.webp")}
+.arena[data-scene="2"]{background-image:var(--art-abyss)}
 .arena[data-scene="3"]{background-image:url("../assets/backgrounds/bg_mountain_004.webp")}
 .arena[data-scene="4"]{background-image:url("../assets/backgrounds/bg_mountain_005.webp")}
 .arena-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#132a2b70,transparent 24%,transparent 68%,#142b31ca),linear-gradient(90deg,#10282b15,transparent 24%,transparent 84%,#10282b17);z-index:1}

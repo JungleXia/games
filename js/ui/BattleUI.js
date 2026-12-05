@@ -1,5 +1,5 @@
 import { byId, format } from '../core/GameConfig.js';
-import { icon, escape, meter } from './Markup.js';
+import { icon, escape, giftGlyph, meter } from './Markup.js';
 
 const $ = id => document.getElementById(id);
 
@@ -96,7 +96,7 @@ export class BattleUI {
     this.set('stats',cards.join(''),true);
     this.nodes.arena.dataset.scene = stage.scene;
     this.nodes.arena.classList.toggle('in-trial',Boolean(player.trial));
-    this.set('stage-pill',icon('flag') + stageValue + ' <span>·</span> ' + escape(nowTitle),true);
+    this.set('stage-pill',icon('flag') + stageValue,true);
     this.set('wave-pill',player.trial ? '天雷 ' + player.trial.hits + ' / ' + eng.config.balance.cultivation.trialStrikes :
       battle.currentBossStage && !battle.blocked ? '首领战' : battle.completed ? '守阵完成' : battle.blocked ? '境界考验' : '第 ' + Math.max(1,stages.wave) + ' / ' + battle.waveTotal + ' 波');
     const boss = battle.boss;
@@ -147,7 +147,7 @@ export class BattleUI {
       const detail = cooldown ? cooldown + ' 秒后可用' : gift.description;
       const badge = cooldown ? '<span class="gift-cooldown" aria-hidden="true">' + cooldown + '秒</span>' : '';
       return '<button class="gift-button ' + ((gift.id === 'ultimate' || tail === gift) ? 'ultimate' : '') + '" data-action="' + action + '" data-id="' + gift.id + '" title="' + escape(detail) + '"><span class="gift-icon ' + gift.tone + '">' +
-        icon(gift.icon) + '</span><span><strong>' + title + '</strong><small>' + detail + '</small></span>' + badge + '</button>';
+        giftGlyph(gift) + '</span><span><strong>' + title + '</strong><small>' + detail + '</small></span>' + badge + '</button>';
     }).join(''),true);
   }
 }

@@ -45,12 +45,12 @@
     "waveSpacing": 10,
     "bossWard": 60,
     "swordFlight": {
-      "追踪": 0.30,
+      "追踪": 0.3,
       "环绕": 0.38,
       "爆炸": 0.32,
       "弹射": 0.22,
       "穿透": 0.22,
-      "分裂": 0.30,
+      "分裂": 0.3,
       "剑雨": 0.36
     },
     "maxLogs": 80,
@@ -60,7 +60,8 @@
     "gateMeditationInterval": 4,
     "gateMeditationQi": 8,
     "wallRecover": 0.62,
-    "stageRecover": 0.38
+    "stageRecover": 0.38,
+    "monsterCastLimit": 4
   },
   "recruit": {
     "cost": 85,

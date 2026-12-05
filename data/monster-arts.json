@@ -1,0 +1,20 @@
+{
+  "monster-0": {"shape": "fan", "pose": "pounce", "style": "wolf-fangs", "color": "#ef7d68", "accent": "#ffdbc2", "windup": 0.46, "castRange": 0.23, "length": 0.24, "width": 0.61, "damage": 1.17},
+  "monster-1": {"shape": "lane", "pose": "dive", "style": "bat-rake", "color": "#9a77ed", "accent": "#efe1ff", "windup": 0.58, "castRange": 0.265, "length": 0.36, "width": 0.035, "damage": 1.01},
+  "monster-2": {"shape": "circle", "pose": "coil", "style": "venom-pool", "color": "#a2d963", "accent": "#e9ffad", "windup": 0.57, "castRange": 0.26, "length": 0.0, "width": 0.073, "damage": 0.87, "after": [2, 0.52, 0.2], "pierce": 0.16},
+  "monster-3": {"shape": "fan", "pose": "tail", "style": "fox-gale", "color": "#7ecff6", "accent": "#ecfaff", "windup": 0.69, "castRange": 0.255, "length": 0.29, "width": 0.67, "damage": 1.06, "snare": [0.73, 1.1]},
+  "monster-4": {"shape": "circle", "pose": "hammer", "style": "stone-crush", "color": "#cd9a68", "accent": "#ffe6ab", "windup": 0.82, "castRange": 0.2, "length": 0.0, "width": 0.164, "damage": 1.48, "aim": "self"},
+  "monster-5": {"shape": "scatter", "pose": "weave", "style": "web-trap", "color": "#c9bded", "accent": "#f3ebff", "windup": 0.74, "castRange": 0.27, "length": 0.095, "width": 0.06, "damage": 0.81, "spots": 2, "snare": [0.56, 1.55], "after": [2, 0.64, 0.15]},
+  "monster-6": {"shape": "lane", "pose": "ram", "style": "rust-borer", "color": "#db8b53", "accent": "#ffd293", "windup": 0.48, "castRange": 0.22, "length": 0.26, "width": 0.042, "damage": 1.14, "pierce": 0.48},
+  "monster-7": {"shape": "fork", "pose": "shears", "style": "mantis-sickles", "color": "#abd57e", "accent": "#e7ffad", "windup": 0.62, "castRange": 0.24, "length": 0.29, "width": 0.029, "damage": 1.23, "spread": 0.29, "arms": 2},
+  "monster-8": {"shape": "annulus", "pose": "leap", "style": "ape-quake", "color": "#c1937d", "accent": "#f5d29f", "windup": 0.76, "castRange": 0.22, "length": 0.212, "width": 0.066, "damage": 1.38, "aim": "self"},
+  "monster-9": {"shape": "circle", "pose": "root", "style": "willow-bind", "color": "#67baa7", "accent": "#b2ffe8", "windup": 0.71, "castRange": 0.26, "length": 0, "width": 0.119, "damage": 0.88, "snare": [0.59, 1.4], "after": [2, 0.58, 0.2]},
+  "monster-10": {"shape": "fan", "pose": "roar", "style": "tiger-roar", "color": "#f0b75e", "accent": "#fff1bb", "windup": 0.78, "castRange": 0.31, "length": 0.36, "width": 0.64, "damage": 1.59},
+  "monster-11": {"shape": "scatter", "pose": "rise", "style": "fire-feathers", "color": "#ff8050", "accent": "#ffdf83", "windup": 0.84, "castRange": 0.37, "length": 0.152, "width": 0.08, "damage": 1.3, "spots": 3, "after": [2, 0.62, 0.28]},
+  "monster-12": {"shape": "fork", "pose": "rear", "style": "stag-ice", "color": "#80dbff", "accent": "#d5fffe", "windup": 0.73, "castRange": 0.27, "length": 0.36, "width": 0.031, "damage": 1.38, "arms": 3, "spread": 0.28, "snare": [0.63, 1.35]},
+  "monster-13": {"shape": "lane", "pose": "greatslash", "style": "soul-cleaver", "color": "#fc765f", "accent": "#ffc1ae", "windup": 0.88, "castRange": 0.29, "length": 0.39, "width": 0.064, "damage": 1.77, "pierce": 0.28},
+  "monster-14": {"shape": "lane", "pose": "roll", "style": "tortoise-break", "color": "#79c39a", "accent": "#d9ffc5", "windup": 0.93, "castRange": 0.32, "length": 0.43, "width": 0.096, "damage": 1.63, "pierce": 0.37},
+  "boss-0": {"shape": "fan", "pose": "boss-cut", "style": "boss-brush", "color": "#f08070", "accent": "#ffb7a4", "windup": 0.64, "castRange": 0.57, "length": 0.37, "width": 0.76, "damage": 1.0, "empowered": "demon-rift"},
+  "boss-1": {"shape": "lane", "pose": "boss-climb", "style": "dragon-surge", "color": "#63cde4", "accent": "#b5f7ff", "windup": 0.73, "castRange": 0.6, "length": 0.6, "width": 0.055, "damage": 1.06, "empowered": "dragon-tide"},
+  "boss-2": {"shape": "circle", "pose": "boss-float", "style": "demon-spark", "color": "#c888f4", "accent": "#f4ccff", "windup": 0.79, "castRange": 0.58, "length": 0, "width": 0.113, "damage": 1.12, "empowered": "nether-embers"}
+}

@@ -1,7 +1,7 @@
 import { byId, format } from '../core/GameConfig.js';
 import { BattleUI } from './BattleUI.js';
 import { pages, PanelUI } from './PanelUI.js';
-import { icon, button, escape } from './Markup.js';
+import { icon, button, escape, giftGlyph } from './Markup.js';
 import { openTraining } from './TrainingUI.js';
 
 const $ = id => document.getElementById(id);
@@ -161,7 +161,7 @@ export class UIManager {
   giftsDialog() {
     const options = this.engine.config.gifts.map(item => {
       const left = this.engine.gifts.remaining(item.id);
-      return '<button class="secondary" data-action="gift" data-id="' + item.id + '">' + icon(item.icon) + ' ' + item.name +
+      return '<button class="secondary" data-action="gift" data-id="' + item.id + '">' + giftGlyph(item) + ' ' + item.name +
         '<small>' + item.grade + ' · ' + item.description + (left ? ' · 冷却 ' + left + ' 秒' : '') + '</small></button>';
     }).join('');
     this.open('模拟礼物','',options);

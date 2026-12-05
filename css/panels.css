@@ -15,10 +15,10 @@
 .card-controls{display:grid;gap:7px;margin-top:9px}
 .card-controls label,.settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 select{max-width:70%;padding:4px 6px;border:1px solid #dcd6c8;border-radius:5px;background:#f7f4eb;color:var(--ink)}
-.character-banner,.cave-banner{min-height:106px;border-radius:5px;margin-bottom:12px;background:center 58%/cover url("../assets/backgrounds/bg_mountain_001.webp");display:flex;align-items:end;justify-content:center;overflow:hidden}
+.character-banner,.cave-banner{min-height:106px;border-radius:5px;margin-bottom:12px;background:center 58%/cover var(--art-cloud);display:flex;align-items:end;justify-content:center;overflow:hidden}
 .character-banner{height:120px;background-image:linear-gradient(115deg,#dde4d6,#b4c5bd)}
 .character-banner img{width:100px;height:119px;object-fit:contain;object-position:bottom}
-.cave-banner{height:145px;padding:13px;justify-content:space-between;color:#fff5dd;background-image:linear-gradient(0deg,#1b382ecc,transparent 90%),url("../assets/backgrounds/bg_mountain_003.webp")}
+.cave-banner{height:145px;padding:13px;justify-content:space-between;color:#fff5dd;background-image:linear-gradient(0deg,#1b382ecc,transparent 90%),var(--art-abyss)}
 .cave-banner strong{font:700 24px var(--serif)}
 .empty{padding:23px;background:var(--card);border:1px dashed #d2c6af;border-radius:7px;color:#616e63;grid-column:1/-1}
 .settings-row{min-height:45px;border-bottom:1px solid #ebe5d8}

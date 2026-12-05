@@ -1,3 +1,12 @@
+import { assetUrl } from '../core/GameConfig.js';
+
+const giftArt = {
+  sword:'assets/swords/sword-0.webp',
+  flag:'assets/artifacts/array.webp',
+  beast:'assets/artifacts/beast.webp',
+  ultimate:'assets/artifacts/twin.webp'
+};
+
 const paths = {
   sword:'<path d="m4 20 4-4m-2-2 4 4m-1-3L19 4l2-1-1 4-9 9M3 21l2-2"/>',
   blades:'<path d="m4 3 3 1 12 12-3 3L4 7 4 3zm16 0-3 1-5 5m-3 3-5 5 3 3 5-5M3 21l3-3m12 0 3 3m-6-1 5-5M4 15l5 5"/>',
@@ -51,4 +60,9 @@ export function button(label, action, id = '', detail = '', style = 'secondary',
 export function select(label, group, id, choices, selected) {
   return '<label>' + escape(label) + '<select data-select="' + group + '" data-id="' + escape(id) + '">' +
     choices.map(([value,name]) => '<option value="' + escape(value) + '"' + (String(value) === String(selected) ? ' selected' : '') + '>' + escape(name) + '</option>').join('') + '</select></label>';
+}
+
+export function giftGlyph(gift) {
+  const path=giftArt[gift.id];
+  return path ? '<img class="gift-art" src="'+assetUrl(path)+'" alt="" width="26" height="26">' : icon(gift.icon);
 }

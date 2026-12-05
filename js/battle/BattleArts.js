@@ -33,13 +33,14 @@ export class BattleArts {
     const base = stats.attack * formation.power * (1 + bonuses.formation + this.buff('boost')) *
       (this.battle.buffs.sword > 0 ? byId(config.gifts,'sword').effect : 1) *
       (this.battle.buffs.flag > 0 ? byId(config.gifts,'flag').effect : 1) * (fighter.visible ? 1 : .42);
-    const details = { from:fighter, anchor, enemies, owner:unit.owner, base, crit:stats.crit, visible:fighter.visible };
+    const trajectory = byId(config.characters,unit.type).trajectory;
+    const details = { from:fighter, anchor, enemies, owner:unit.owner, base, crit:stats.crit, visible:fighter.visible, trajectory };
     this.cast(sword, { ...details, base:base*(1+(stats.count-1)*.28), sprite:stats.sword.id });
 
     if (stats.sword.id === 'sword-0' && formation.targets > 1) {
       for (const target of attackTargets(enemies,anchor,formation.mode,formation.targets,fighter).slice(1)) {
         const hit = hitAmount(base*.24,1,stats.crit,this.defense(target),this.battle.balance);
-        this.battle.launch({ from:fighter, target, mode:formation.mode,color:'#dcf4de',owner:unit.owner, ...hit, visible:fighter.visible });
+        this.battle.launch({ from:fighter, target, mode:formation.mode,color:'#dcf4de',owner:unit.owner, ...hit, visible:fighter.visible, trajectory });
       }
     }
 
@@ -69,7 +70,7 @@ export class BattleArts {
     }
   }
 
-  cast(art, { from, anchor, enemies, owner, base, crit = 0, visible = true, announce = false, sprite, relic, forceCrit = false }) {
+  cast(art, { from, anchor, enemies, owner, base, crit = 0, visible = true, announce = false, sprite, relic, forceCrit = false, trajectory }) {
     const selection = selectForArt(art,from,anchor,enemies);
     const { targets, origin, aim, center, direction } = selection;
     const supported = art.guard || art.heal || art.boost;
@@ -85,8 +86,8 @@ export class BattleArts {
       const amount = hitAmount(base,artMultiplier(art,index),crit+(art.crit ?? 0),
         this.defense(target)*(1-(art.pierce ?? 0)),this.battle.balance,forceCrit);
       this.battle.launch({ from:chain && index ? targets[index-1] : from, target, mode:art.mode, owner, ...amount,
-        art, color:art.color, accent:art.accent, sprite, visible:visible && index < 6, variant:index,
-        delay:chain ? index*this.battle.balance.swordFlight[art.mode] : 0,
+        art, color:art.color, accent:art.accent, sprite, visible:visible && index < 6, variant:index, trajectory,
+        delay:chain ? index*this.battle.balance.swordFlight[art.mode]*(trajectory?.flight ?? 1) : 0,
         impact:visible && index === 0 ? visual : null });
     }
     return true;

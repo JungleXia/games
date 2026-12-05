@@ -1,6 +1,9 @@
 import { assetUrl, byId, clamp } from '../core/GameConfig.js';
 import { center } from './FormationManager.js';
-import { drawArtImpact, drawArtProjectile, drawArtRange } from './AttackVisuals.js';
+import { drawArtImpact, drawArtProjectile, drawArtRange, drawMonsterImpact } from './AttackVisuals.js';
+import { drawMonsterZones, monsterPose } from './MonsterArts.js';
+import { flightTrace } from './FlightPath.js';
+import { effectAsset, effectKeys, effectTexture, surfaceSize } from './ArtAssets.js';
 
 const tau = Math.PI * 2;
 const runePatterns = [7,4,2,1,0,3,5,6];
@@ -120,13 +123,21 @@ function drawSigil(ctx, x, y, rx, ry, time, formation, trial) {
 
 export function mountBattleScene(engine, root) {
   const Phaser = window.Phaser;
+  const measure = () => {
+    const w=Math.max(320,Math.round(root.clientWidth));
+    const h=Math.max(250,Math.round(root.clientHeight));
+    return surfaceSize(w,h,window.devicePixelRatio || 1,engine.state.settings.quality);
+  };
+  let surface = measure();
   class BattleScene extends Phaser.Scene {
     preload() {
       for (const member of engine.config.characters) this.load.image(member.sprite, assetUrl('assets/characters/' + member.sprite + '.webp'));
       for (const enemy of engine.config.monsters) this.load.image(enemy.sprite, assetUrl('assets/monsters/' + enemy.sprite + '.webp'));
       for (const enemy of engine.config.bosses) this.load.image(enemy.sprite, assetUrl('assets/bosses/' + enemy.sprite + '.webp'));
+      this.load.image('qilin',assetUrl('assets/monsters/qilin.webp'));
       for (const sword of engine.config.swords) this.load.image(sword.id,assetUrl('assets/swords/'+sword.id+'.webp'));
       for (const item of engine.config.artifacts) this.load.image('relic-'+item.id,assetUrl('assets/artifacts/'+item.id+'.webp'));
+      for (const id of effectKeys) this.load.image(id,assetUrl(effectAsset(id)));
     }
     create() {
       this.paint = this.textures.createCanvas('battle-paint', this.scale.width, this.scale.height);
@@ -134,6 +145,7 @@ export function mountBattleScene(engine, root) {
       this.canvas = this.paint.context;
       this.fx = [];
       this.artFX = [];
+      this.enemyFX = [];
       this.floaters = [];
       this.anim = 0;
       this.colorWeather = ['#e4e8ce','#f6dd8d','#c8eced','#e6c28b','#f2f6e9','#dbc6ff'];
@@ -143,9 +155,13 @@ export function mountBattleScene(engine, root) {
         const duration = name === 'sword' ? data.delay + data.flight + .17 : life;
         this.fx.push({ name, life: duration, age: 0, ...data, from: data.from && { x: data.from.x, y: data.from.y }, to: data.to && { x: data.to.x, y: data.to.y } });
       };
-      for (const [name, life] of Object.entries({ sword: .48, enemyAttack: .37, evade: .48, defeat: .63, lightning: .66, dangerBurst: .55, ultimate: .94 })) {
+      for (const [name, life] of Object.entries({ sword: .48, evade: .48, defeat: .63, lightning: .66, ultimate: .94 })) {
         engine.events.on(name, add(name, life));
       }
+      engine.events.on('monsterImpact', cast => {
+        if (this.enemyFX.length >= 18) this.enemyFX.shift();
+        this.enemyFX.push({ ...cast, age:0, life:cast.pulse ? .32 : cast.empowered ? .71 : .51 });
+      });
       engine.events.on('artCast', visual => {
         if (this.artFX.filter(effect => effect.cast).length >= 7) return;
         this.artFX.push({ ...visual, age:0, life:.87, cast:true });
@@ -170,9 +186,11 @@ export function mountBattleScene(engine, root) {
       };
       engine.events.on('damage',float);
       engine.events.on('artHeal', healed => float({ x:center.x, y:center.y, damage:'+'+healed, color:'#a8f5b4' }));
+      engine.events.on('monsterDamage', hit => float({ x:center.x+.02, y:center.y+.02, damage:'−'+hit.amount, color:hit.color }));
       engine.events.on('replaced', () => {
         this.fx.length = 0;
         this.artFX.length = 0;
+        this.enemyFX.length = 0;
         this.floaters.length = 0;
       });
       this.scale.on('resize', ({ width, height }) => this.paint.setSize(width, height));
@@ -185,11 +203,13 @@ export function mountBattleScene(engine, root) {
         this.anim += dt;
         this.fx = this.fx.filter(effect => (effect.age += dt * (effect.name === 'sword' ? settings.speed : 1)) < effect.life);
         this.artFX = this.artFX.filter(effect => (effect.age += dt) < effect.life);
+        this.enemyFX = this.enemyFX.filter(effect => (effect.age += dt) < effect.life);
         this.floaters = this.floaters.filter(effect => (effect.age += dt) < .8);
       }
       const ctx = this.canvas;
-      const w = this.paint.width;
-      const h = this.paint.height;
+      const ratio=surface.ratio;
+      const w = this.paint.width/ratio;
+      const h = this.paint.height/ratio;
       if (!w || !h) return;
       const unit = Math.min(w / 860, h / 435);
       const tight = w/h < 1.45;
@@ -197,6 +217,7 @@ export function mountBattleScene(engine, root) {
       const formation = engine.progression.formation;
       const trial = engine.state.player.trial;
       if (!root.offsetParent) return;
+      ctx.setTransform(ratio,0,0,ratio,0,0);
       ctx.clearRect(0,0,w,h);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -209,11 +230,17 @@ export function mountBattleScene(engine, root) {
       }
       this.atmosphere(ctx,w,h,settings,trial);
       const ringX = w * (tight ? .31 : .253);
-      const ringY = h * .213;
+      const ringY = h * (tight ? .157 : .213);
       drawSigil(ctx, midX, midY, ringX, ringY, this.anim, formation, trial);
-      if (battle.special) {
-        const progress = 1 - battle.special.remaining / battle.special.duration;
-        this.drawDanger(ctx, battle.special, w, h, progress);
+      for (const pool of battle.hazards) drawMonsterZones(ctx,pool,w,h,.16,true);
+      for (const enemy of battle.enemies) {
+        const cast = enemy.cast;
+        if (!cast) continue;
+        const progress = 1-cast.remaining/cast.duration;
+        drawMonsterZones(ctx,cast,w,h,(cast.empowered ? .26 : .15)+progress*.35);
+      }
+      for (const effect of this.enemyFX) {
+        drawMonsterZones(ctx,effect,w,h,(1-effect.age/effect.life)*.40,true);
       }
       if (battle.arts.buff('guard')) oval(ctx,midX,midY,ringX*.92,ringY*.91,null,'#b5f1c6',2.3);
       for (const effect of this.artFX) {
@@ -232,7 +259,7 @@ export function mountBattleScene(engine, root) {
         .map(fighter => ({ ...fighter, member: byId(engine.config.characters, fighter.unit.type) }));
       if (battle.buffs.beast > 0) {
         const y = .78 + Math.sin(this.anim * 3) * .008;
-        fighters.push({ x: .62, y, summoned: true, member: { sprite: 'monster_ink_012', tint: '#b2f1bd' } });
+        fighters.push({ x: .62, y, summoned: true, member: { sprite: 'qilin', tint: '#b2f1bd' } });
       }
       const entities = [...battle.enemies.filter(enemy => enemy.hp > 0), ...fighters].sort((a,b) => a.y - b.y);
       for (const actor of entities) {
@@ -240,7 +267,7 @@ export function mountBattleScene(engine, root) {
         const bob = Math.sin(this.anim * (actor.member ? 2.9 : 5) + (actor.unit?.id ?? actor.slot ?? 0)) * 2 * fxScale;
         const boss = actor.drop === 'boss';
         const elite = actor.drop === 'elite';
-        const height = Math.max(tight ? 39 : 48, fxScale * (actor.member ? 108 : elite ? 104 : 70)) * (boss ? 2.06 : 1);
+        const height = Math.max(tight ? 47 : 52, fxScale * (actor.member ? (tight ? 125 : 115) : elite ? 112 : 82)) * (boss ? 1.99 : 1);
         const side = height * (boss ? 1.28 : 1);
         const shadowWidth = side * .32;
         const tint = actor.member?.tint ?? (boss ? '#ef896b' : '#e69189');
@@ -249,6 +276,7 @@ export function mountBattleScene(engine, root) {
         if (actor.burning) oval(ctx,x,y,shadowWidth*.82,shadowWidth*.24,null,'#ff9867',1.7);
         if (battle.arts.slow(actor) < 1) oval(ctx,x,y+4,shadowWidth*.78,shadowWidth*.27,null,'#98eeff',1.6);
         if (actor.expose?.until > battle.time) oval(ctx,x,y-2,shadowWidth*.66,shadowWidth*.21,null,'#dd9af7',1.5);
+        if (battle.fighterTempo(actor) < 1) oval(ctx,x,y+3,shadowWidth*.91,shadowWidth*.26,null,'#d4baed',1.7);
         if (actor.after > 0) {
           ctx.globalAlpha = .26;
           this.sprite(ctx,actor.member.sprite,x-10, y+2, side, height, false);
@@ -259,8 +287,19 @@ export function mountBattleScene(engine, root) {
           ctx.shadowColor = actor.flash > .3 ? '#ffb09b' : tint;
         }
         if (actor.summoned) ctx.globalAlpha = .78;
-        this.sprite(ctx,actor.member?.sprite ?? actor.sprite,x,y+bob,side,height,
-          Boolean(!actor.member && (actor.x > .5) !== actor.sprite.startsWith('boss_dragon')));
+        const flip = Boolean(!actor.member && (actor.x > .5) !== actor.sprite.startsWith('boss_dragon'));
+        const cast = actor.cast ?? actor.released?.cast;
+        if (cast) {
+          const recovery = actor.released ? (battle.time-actor.released.at)/.30 : 0;
+          const pose = monsterPose(cast,recovery);
+          ctx.save();
+          ctx.translate(x+pose.x*w,y+pose.y*h-pose.lift*h);
+          ctx.rotate(pose.tilt);
+          ctx.scale(pose.wide,pose.tall);
+          this.sprite(ctx,actor.sprite,0,bob,side,height,flip);
+          ctx.restore();
+          if (actor.cast && !boss) this.drawMonsterName(ctx,cast,x+pose.x*w,y-height*.85-pose.lift*h+bob-16,fxScale);
+        } else this.sprite(ctx,actor.member?.sprite ?? actor.sprite,x,y+bob,side,height,flip);
         ctx.globalAlpha = 1;
         ctx.shadowBlur = 0;
         if (!actor.member || actor.unit?.id === 1) {
@@ -274,9 +313,10 @@ export function mountBattleScene(engine, root) {
         }
       }
       for (const effect of this.fx) this.drawEffect(ctx,effect,w,h,fxScale,projection,settings);
+      for (const effect of this.enemyFX) drawMonsterImpact(ctx,effect,w,h,effect.age/effect.life,settings.quality,this.effectImage(effect.profile.style));
       for (const effect of this.artFX) {
         if (effect.cast) this.drawCast(ctx,effect,projection,fxScale);
-        else drawArtImpact(ctx,effect,w,h,effect.age/effect.life,settings.quality);
+        else drawArtImpact(ctx,effect,w,h,effect.age/effect.life,settings.quality,this.effectImage(effect.art.style));
       }
       for (const f of this.floaters) {
         ctx.globalAlpha = Math.max(0,1-f.age/.82);
@@ -291,6 +331,10 @@ export function mountBattleScene(engine, root) {
       }
       ctx.globalAlpha = 1;
       this.paint.refresh();
+    }
+    effectImage(style) {
+      const id=effectTexture(style);
+      return id && this.textures.exists(id) ? this.textures.get(id).getSourceImage() : null;
     }
     sprite(ctx, key, x, y, maxWidth, maxHeight, flip) {
       if (!this.textures.exists(key)) return;
@@ -322,6 +366,18 @@ export function mountBattleScene(engine, root) {
       ctx.fillText(effect.art.label,x,y-4);
       ctx.restore();
     }
+    drawMonsterName(ctx,cast,x,y,scale) {
+      ctx.save();
+      ctx.shadowBlur=0;
+      ctx.font='700 '+Math.max(10,Math.round(13*scale))+'px system-ui';
+      ctx.textAlign='center';
+      ctx.lineWidth=2.8;
+      ctx.strokeStyle='#251923';
+      ctx.fillStyle=cast.profile.accent;
+      ctx.strokeText(cast.label,x,y);
+      ctx.fillText(cast.label,x,y);
+      ctx.restore();
+    }
     atmosphere(ctx,w,h,settings,trial) {
       const weather = trial ? 5 : (engine.stage?.weather ?? 0);
       const count = settings.density === '少量' ? 12 : settings.density === '充足' ? 58 : 34;
@@ -343,65 +399,31 @@ export function mountBattleScene(engine, root) {
       }
       ctx.globalAlpha = 1;
     }
-    drawDanger(ctx, effect, w, h, progress, burst = false) {
-      const amount = burst ? 1 - progress : .17 + progress * .32;
-      ctx.save();
-      ctx.scale(w,h);
-      for (const area of effect.areas) {
-        ctx.save();
-        ctx.translate(area.x,area.y);
-        ctx.rotate(area.angle ?? 0);
-        ctx.beginPath();
-        if (area.kind === 'circle') ctx.arc(0,0,area.radius,0,tau);
-        else ctx.rect(-area.extent,-area.radius,area.extent * 2,area.radius * 2);
-        ctx.fillStyle = effect.color;
-        ctx.globalAlpha = amount * (burst ? .65 : .61);
-        ctx.fill();
-        ctx.globalAlpha = burst ? amount : .87;
-        ctx.lineWidth = 1.65 / Math.min(w,h);
-        ctx.strokeStyle = effect.color;
-        if (!burst) ctx.setLineDash([.016,.011]);
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
     drawEffect(ctx,e,w,h,scale,projection,settings) {
       const t = e.age/e.life;
       const gold = '#fbe0a3';
-      if (e.name === 'sword' || e.name === 'enemyAttack') {
-        if (e.name === 'sword' && e.age < e.delay) return;
-        const [x0,y0] = projection(e.from, e.name === 'sword' ? 37 * scale : 20 * scale);
-        const [x1,y1] = projection(e.target ?? e.to, 30 * scale);
-        const color = e.color ?? '#eb9a83';
+      if (e.name === 'sword') {
+        if (e.age < e.delay) return;
+        const from = projection(e.from,37*scale);
+        const to = projection(e.target ?? e.to,30*scale);
+        const color = e.color;
         const rain = e.mode === '剑雨';
-        const curve = ({ 追踪: -.19, 穿透: 0, 环绕: -.36, 弹射: .15, 分裂: -.12, 爆炸: -.25 })[e.mode] ?? -.08;
-        const lateral = e.mode === '环绕' ? .11 : e.mode === '分裂' ? ((e.variant ?? 0) - 1) * .09 : 0;
-        const path = p => rain
-          ? [x1 + (p-1)*w*.27, y1 + (p-1)*h*.8]
-          : [x0+(x1-x0)*p + Math.sin(p*Math.PI)*w*lateral,
-             y0+(y1-y0)*p + Math.sin(p*Math.PI)*h*curve];
-        const p = clamp(e.flight ? (e.age-e.delay)/e.flight : t*1.4,0,1);
-        const trace = [];
-        for (let i=7;i>=0;i--) trace.push(path(Math.max(0,p-i*.082)));
-        const [x,y] = trace.at(-1), [px,py] = trace.at(-2);
+        const p = clamp((e.age-e.delay)/e.flight,0,1);
+        const { segments,x,y,angle } = flightTrace(from,to,{w,h},e,p);
+        const glows = settings.quality !== '低';
         ctx.globalAlpha = p === 1 ? Math.min(.96,(e.life-e.age)/.16) : .96;
-        if (settings.quality !== '低') {
-          ctx.shadowBlur = 13;
-          ctx.shadowColor = color;
-          line(ctx,trace,color,3.1*scale);
+        ctx.shadowBlur = glows ? 13 : 0;
+        ctx.shadowColor = color;
+        for (const [index,segment] of segments.entries()) {
+          if (glows && segment.length > 1) line(ctx,segment,color,3.4*scale);
+          if (segment.length > 1) line(ctx,segment,e.accent ?? '#f6fff2',e.art?2.0*scale:1.3*scale);
+          if (index > 0) oval(ctx,segment[0][0],segment[0][1],8*scale,14*scale,null,e.accent ?? color,1.4);
         }
-        line(ctx,trace,e.accent ?? '#f6fff2',e.art?2.0*scale:1.3*scale);
-        if (x !== px || y !== py) {
-          const angle = Math.atan2(y-py,x-px);
-          if (e.art) drawArtProjectile(ctx,e.art,x,y,angle,(e.sprite ? 41 : rain ? 33 : 27)*scale,
-            e.sprite && this.textures.exists(e.sprite) ? this.textures.get(e.sprite).getSourceImage() : null);
-          else blade(ctx,x,y,angle,(rain?29:20)*scale,color,settings.quality !== '低');
-        }
+        if (e.art) drawArtProjectile(ctx,e.art,x,y,angle,(e.sprite ? 41 : rain ? 33 : 27)*scale,
+          e.sprite && this.textures.exists(e.sprite) ? this.textures.get(e.sprite).getSourceImage() : null);
+        else blade(ctx,x,y,angle,(rain?29:20)*scale,color,glows);
         ctx.shadowBlur = 0;
-        if (p === 1) oval(ctx,x1,y1,(7+11*t)*scale,(7+11*t)*scale,null,color,1.4);
-      } else if (e.name === 'dangerBurst') {
-        this.drawDanger(ctx,e,w,h,t,true);
+        if (p === 1) oval(ctx,to[0],to[1],(7+11*t)*scale,(7+11*t)*scale,null,color,1.4);
       } else if (e.name === 'lightning') {
         const [x,y] = projection(center);
         const color = e.guarded ? '#ffedb7' : '#d4aaff';
@@ -433,17 +455,20 @@ export function mountBattleScene(engine, root) {
       ctx.globalAlpha = 1;
     }
   }
-  const size = () => ({ width: Math.max(320,Math.round(root.clientWidth)), height: Math.max(250,Math.round(root.clientHeight)) });
   const game = new Phaser.Game({
-    type: Phaser.CANVAS, parent: root, ...size(), transparent: true, banner: false,
+    type: Phaser.CANVAS, parent: root, width:surface.width, height:surface.height, transparent: true, banner: false,
     audio: { noAudio: true }, fps: { target: 60 }, scene: BattleScene
   });
-  const observer = new ResizeObserver(() => {
+  const syncSurface = () => {
     if (root.clientWidth && root.clientHeight) {
-      const { width,height } = size();
-      game.scale.resize(width,height);
+      const next=measure();
+      if (next.width===surface.width && next.height===surface.height && next.ratio===surface.ratio) return;
+      surface=next;
+      game.scale.resize(surface.width,surface.height);
     }
-  });
+  };
+  const observer = new ResizeObserver(syncSurface);
   observer.observe(root);
+  engine.events.on('change',syncSurface);
   return game;
 }
