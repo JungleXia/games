@@ -88,6 +88,7 @@ export class GameEngine {
     this.wallTime += dt;
     this.audience.update(dt);
     this.audio.update(dt);
+    this.tribulation.startAutomatically();
     this.accumulator += dt * (this.state.player.trial ? 1 : this.state.settings.speed);
     const step = this.config.balance.battle.step;
     while (this.accumulator + 1e-9 >= step) {
@@ -178,12 +179,12 @@ export class GameEngine {
 
   command(action, id, extra) {
     switch (action) {
-      case 'auto': case 'pause': case 'danmaku': case 'speed': case 'music': case 'sound':
+      case 'auto': case 'autoTrial': case 'pause': case 'danmaku': case 'speed': case 'music': case 'sound':
         this.toggle(action); return;
       case 'join': this.progression.recruit('你'); this.audio.play('recruit'); return;
       case 'gift': this.gifts.send(id); return;
       case 'trial': this.tribulation.start(); return;
-      case 'shield': this.tribulation.shield(); this.audio.play('shield'); return;
+      case 'shield': this.tribulation.shield(); return;
       case 'member': this.progression.memberAction(Number(id), extra); break;
       case 'artifact': this.progression.artifactAction(id, extra); break;
       case 'skill': this.progression.skillAction(id, extra === 'choice'); break;

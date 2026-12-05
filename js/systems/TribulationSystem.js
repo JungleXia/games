@@ -1,6 +1,8 @@
 import { byId } from '../core/GameConfig.js';
 import { tribulationBeat, tribulationDamage, tribulationTier } from './TribulationRules.js';
 
+const shieldLeadTime = .35;
+
 export class TribulationSystem {
   constructor(engine) { this.engine = engine; }
   get player() { return this.engine.state.player; }
@@ -17,6 +19,7 @@ export class TribulationSystem {
     return Boolean(this.pill && this.player.minor === 3 && this.player.qi >= this.engine.progression.qiCap &&
       this.engine.progression.count(this.pill) && this.engine.state.stages.cleared >= this.config.gates[this.player.realm]);
   }
+  get automated() { return this.engine.state.settings.autoTrial; }
 
   get instruction() {
     if (!this.pill) return '已抵达最高境界';
@@ -38,28 +41,56 @@ export class TribulationSystem {
     this.engine.commit();
   }
 
+  startAutomatically() {
+    if (this.automated && !this.player.trial && this.ready) this.start();
+  }
+
   shield() {
     const trial = this.player.trial;
     if (!trial || trial.shield || trial.uses >= this.tier.shields) return;
     trial.uses++;
     trial.shield = true;
+    this.engine.audio.play('shield');
     this.engine.commit();
   }
 
-  damage(beat, guarded) {
+  get defense() {
     const progression = this.engine.progression;
-    return tribulationDamage(this.config, beat, {
+    return {
       realm: this.player.realm, disciples: progression.active.length,
-      array: progression.equipped('array'), mirror: progression.equipped('mirror'), guarded
-    });
+      array: progression.equipped('array'), mirror: progression.equipped('mirror')
+    };
+  }
+
+  damage(beat, guarded, defense = this.defense) {
+    return tribulationDamage(this.config, beat, { ...defense, guarded });
+  }
+
+  shieldAutomatically(trial, tier) {
+    const available=tier.shields-trial.uses;
+    if (trial.shield || available<=0 || trial.timer>shieldLeadTime) return;
+    const defense=this.defense;
+    const remaining=[];
+    for (let index=trial.hits+1;index<=tier.strikes;index++) {
+      const beat=tribulationBeat(tier,index);
+      const damage=this.damage(beat,false,defense);
+      const saved=Math.round((damage-this.damage(beat,true,defense))*100);
+      remaining.push({index,damage,saved});
+    }
+    const next=remaining[0];
+    if (next.saved<=0) return;
+    // Equal savings go to the heavier strike, unless the next one would break the array.
+    remaining.sort((a,b)=>b.saved-a.saved || b.damage-a.damage || b.index-a.index);
+    if (next.damage>=trial.integrity || remaining.slice(0,available).includes(next)) this.shield();
   }
 
   update(dt) {
     const trial = this.player.trial;
     if (!trial) return;
     trial.timer = Math.max(0, trial.timer - dt);
-    if (trial.timer > 1e-9) return;
     const tier = this.tier;
+    if (this.automated) this.shieldAutomatically(trial,tier);
+    if (trial.timer > 1e-9) return;
     const beat = this.nextBeat;
     const rule = this.config;
     trial.hits++;

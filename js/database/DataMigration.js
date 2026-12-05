@@ -107,7 +107,8 @@ export function validateAndMigrate(input, config) {
   requireValid(Array.isArray(state.formations.seen) && state.formations.seen.length <= config.formations.length &&
     state.formations.seen.every(name => config.formations.some(formation => formation.name === name)), '剑阵');
   requireValid(state.battleLogs.length <= balance.battle.maxLogs && state.battleLogs.every(log => plain(log) && typeof log.text === 'string' && log.text.length <= 150 && number(log.at)), '战斗记录');
-  requireValid(['auto','danmaku','music','sound'].every(key => typeof settings[key] === 'boolean') && balance.speeds.includes(settings.speed) && ['低','标准','高'].includes(settings.quality) &&
+  if (settings.autoTrial === undefined) settings.autoTrial = base.settings.autoTrial;
+  requireValid(['auto','autoTrial','danmaku','music','sound'].every(key => typeof settings[key] === 'boolean') && balance.speeds.includes(settings.speed) && ['低','标准','高'].includes(settings.quality) &&
     ['少量','标准','充足'].includes(settings.density), '设置');
   requireValid(number(state.saveMeta.savedAt), '保存时间');
   state.saveMeta.version = 1;

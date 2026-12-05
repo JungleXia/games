@@ -11,7 +11,7 @@ export class BattleUI {
     this.nodes['arena-gate']=$('arena-gate');
     this.nodes['arena-gate-detail']=$('arena-gate-detail');
     this.nodes['arena-trial']=$('arena-trial');
-    for (const id of ['trial-hud','trial-title','trial-next','trial-shield']) this.nodes[id]=$(id);
+    for (const id of ['trial-hud','trial-title','trial-next','trial-shield','trial-auto']) this.nodes[id]=$(id);
     $('rank-title').insertAdjacentHTML('afterbegin',icon('trophy'));
     this.rankView = null;
     this.nodes['rank-scope'].addEventListener('click', () => {
@@ -90,6 +90,7 @@ export class BattleUI {
       meter((1-trial.timer/beat.interval)*100,'劫雷蓄势'),true);
     this.set('trial-shield',trial.shield?'镜光已布':'镜光护阵 · '+left+' 次');
     this.nodes['trial-shield'].disabled=trial.shield||left===0;
+    this.nodes['trial-auto'].setAttribute('aria-pressed',String(tribulation.automated));
   }
 
   render() {
@@ -130,7 +131,7 @@ export class BattleUI {
     const atGate=battle.blocked && !player.trial;
     this.nodes['arena-gate'].hidden=!atGate;
     if (atGate) {
-      this.set('arena-gate-detail',tribulation.instruction);
+      this.set('arena-gate-detail',tribulation.ready&&tribulation.automated ? '已就绪，等待自动渡劫' : tribulation.instruction);
       this.nodes['arena-trial'].hidden=!tribulation.ready;
     }
     this.renderTrial(player.trial,tribulation);

@@ -171,7 +171,7 @@ export class PanelUI {
 
   settings() {
     const settings = this.state.settings;
-    const checks = [['music','古琴配乐'],['sound','战斗音效'],['danmaku','显示弹幕'],['auto','自动直播']].map(([key,label]) =>
+    const checks = [['music','古琴配乐'],['sound','战斗音效'],['danmaku','显示弹幕'],['auto','自动直播'],['autoTrial','自动渡劫']].map(([key,label]) =>
       '<label class="settings-row">' + label + '<input type="checkbox" data-toggle="' + key + '"' + (settings[key]?' checked':'') + '></label>').join('');
     const variants = [['speed','战斗倍速',this.config.balance.speeds.map(speed => [speed,speed+'×'])],['quality','画质',['低','标准','高'].map(t => [t,t])],['density','特效密度',['少量','标准','充足'].map(t => [t,t])]];
     const selectors = variants.map(([id,label,choices]) => '<div class="settings-row">' + select(label,'setting',id,choices,settings[id]) + '</div>').join('');

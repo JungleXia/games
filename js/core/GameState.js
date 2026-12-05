@@ -21,7 +21,7 @@ export function newGame(config, now = Date.now()) {
     stages: { current: 1, cleared: 0, wave: 0, defeated: [], bossDown: false, bossCheckpoint: null },
     achievements: { claimed: [], day: localDay(new Date(now)), daily: emptyMetrics() },
     battleLogs: [],
-    settings: { auto: true, danmaku: true, speed: 1, music: false, sound: true, quality: '高', density: '标准' },
+    settings: { auto: true, autoTrial: true, danmaku: true, speed: 1, music: false, sound: true, quality: '高', density: '标准' },
     saveMeta: { version: 1, savedAt: now }
   };
 }

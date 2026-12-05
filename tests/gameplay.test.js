@@ -113,6 +113,7 @@ test('三、六、九、十二重劫各有不同节奏、预警落点和伤害�
 
 test('旧版中途存档继续剩余的九重劫，保留次数、护阵和已经布下的镜光', async () => {
   const state=newGame(config);
+  state.settings.autoTrial=false;
   Object.assign(state.stages,{current:4,cleared:3});
   Object.assign(state.player,{minor:3,trial:{hits:7,uses:2,integrity:52,timer:.45,shield:true}});
   state.inventory.items['pill-1']=1;
@@ -126,6 +127,55 @@ test('旧版中途存档继续剩余的九重劫，保留次数、护阵和已�
   assert.ok(beats.every(beat=>beat.interval===1.05));
   assert.equal(engine.state.player.realm,1);
   assert.equal(engine.progression.count('pill-1'),0);
+});
+
+test('自动渡劫设置可随存档保留，暂停或关闭自动时不会发起渡劫', async () => {
+  const state=newGame(config);
+  delete state.settings.autoTrial;
+  assert.equal(validateAndMigrate(state,config).settings.autoTrial,true);
+  Object.assign(state.settings,{auto:false,autoTrial:false,speed:3});
+  Object.assign(state.stages,{current:4,cleared:3});
+  state.player.minor=3;
+  const engine=await start(validateAndMigrate(state,config));
+  engine.state.player.qi=engine.progression.qiCap;
+  engine.progression.addItem(engine.tribulation.pill);
+  engine.advance(.1);
+  assert.equal(engine.state.player.trial,null);
+  engine.command('pause');
+  engine.command('autoTrial');
+  engine.advance(.1);
+  assert.equal(engine.state.player.trial,null);
+  engine.command('pause');
+  engine.advance(.1);
+  const trial=engine.state.player.trial;
+  assert.equal(trial.strikes,3);
+  assert.ok(Math.abs(trial.timer-(engine.tribulation.tier.timing[0]-.1))<1e-8);
+  assert.equal(engine.state.player.trialAttempts,1);
+  assert.equal(engine.state.settings.auto,false);
+});
+
+test('十二重劫会自动用镜光抵挡重雷和末雷，并在成功后恢复出怪', async () => {
+  const state=newGame(config);
+  Object.assign(state.stages,{current:22,cleared:21});
+  Object.assign(state.player,{realm:6,minor:3});
+  state.settings.auto=false;
+  const disciple=state.characters[0];
+  state.characters=Array.from({length:12},(_,index)=>({...disciple,id:index+1}));
+  state.inventory.items[disciple.sword]=state.characters.length;
+  const engine=await start(validateAndMigrate(state,config));
+  engine.state.player.qi=engine.progression.qiCap;
+  engine.progression.addItem(engine.tribulation.pill);
+  const beats=[];
+  engine.events.on('lightning',beat=>beats.push(beat));
+  engine.advance(.05);
+  assert.equal(engine.state.player.trial.uses,0);
+  for (let i=0;i<400 && engine.state.player.trial;i++) engine.advance(.05);
+  assert.equal(beats.length,12);
+  assert.deepEqual(beats.filter(beat=>beat.guarded).map(beat=>beat.index),[6,9,10,11,12]);
+  assert.equal(engine.state.player.realm,7);
+  assert.equal(engine.progression.count('pill-4'),0);
+  engine.advance(.05);
+  assert.ok(engine.battle.enemies.length>0);
 });
 
 test('飞剑抵达后才结算伤害，重复目标只发放一次击杀奖励', async () => {
