@@ -35,6 +35,7 @@ export class BattleArts {
       (this.battle.buffs.flag > 0 ? byId(config.gifts,'flag').effect : 1) * (fighter.visible ? 1 : .42);
     const trajectory = byId(config.characters,unit.type).trajectory;
     const details = { from:fighter, anchor, enemies, owner:unit.owner, base, crit:stats.crit, visible:fighter.visible, trajectory };
+    if (fighter.visible) this.engine.events.emit('fighterAction',{ id:unit.id, x:anchor.x,y:anchor.y });
     this.cast(sword, { ...details, base:base*(1+(stats.count-1)*.28), sprite:stats.sword.id });
 
     if (stats.sword.id === 'sword-0' && formation.targets > 1) {
@@ -78,17 +79,21 @@ export class BattleArts {
     this.applyBuff('guard',art.guard);
     this.applyBuff('boost',art.boost);
     if (art.heal) this.restoreShield(owner,this.engine.progression.maxHp*art.heal);
-    const visual = { art, origin, aim, center, direction, relic, announce, marks:targets.slice(0,12).map(unit => ({ x:unit.x,y:unit.y })) };
+    const visual = { art, origin, aim, center, direction, relic, announce, fighterId:from.unit?.id,
+      marks:targets.slice(0,12).map(unit => ({ x:unit.x,y:unit.y })) };
     if (visible && announce) this.engine.events.emit('artCast',visual);
     if (visible && !targets.length) this.engine.events.emit('artImpact',visual);
     const chain = art.geometry === 'chain';
     for (const [index,target] of targets.entries()) {
+      const launchFrom = chain && index ? targets[index-1] : from;
+      const branch = Boolean(chain && art.element);
+      const impact = visible && (branch || index===0) ? visual : null;
       const amount = hitAmount(base,artMultiplier(art,index),crit+(art.crit ?? 0),
         this.defense(target)*(1-(art.pierce ?? 0)),this.battle.balance,forceCrit);
-      this.battle.launch({ from:chain && index ? targets[index-1] : from, target, mode:art.mode, owner, ...amount,
+      this.battle.launch({ from:launchFrom, target, mode:art.mode, owner, ...amount,
         art, color:art.color, accent:art.accent, sprite, visible:visible && index < 6, variant:index, trajectory,
         delay:chain ? index*this.battle.balance.swordFlight[art.mode]*(trajectory?.flight ?? 1) : 0,
-        impact:visible && index === 0 ? visual : null });
+        impact, branch });
     }
     return true;
   }
@@ -102,8 +107,11 @@ export class BattleArts {
   }
 
   impact(strike, damage) {
-    if (strike.impact) this.engine.events.emit('artImpact',strike.impact);
     const { art, target, owner } = strike;
+    if (strike.impact) {
+      const visual = strike.branch ? { ...strike.impact, origin:strike.from, center:target, marks:[target] } : strike.impact;
+      this.engine.events.emit('artImpact',visual);
+    }
     if (!art || !damage) return;
     const boss = target.drop === 'boss';
     if (target.hp > 0) {

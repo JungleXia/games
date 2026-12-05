@@ -72,7 +72,8 @@ export class AudienceSystem {
         break;
       case '查看BOSS':
       case '查看boss':
-        this.engine.say(battle.boss ? battle.boss.name + ' · 第 ' + battle.boss.phase + ' 阶段' : '下一场首领战在第 ' + battle.nextBossStage + ' 关。', 'sys');
+        this.engine.say(battle.boss ? battle.boss.name+' · 第 '+battle.boss.phase+' 阶段' :
+          battle.nextBoss ? '第 '+battle.nextBossStage+' 关首领 · '+battle.nextBoss.name : '青云宗已击退所有首领。','sys');
         break;
       case '领取奖励':
         this.engine.claimAll();

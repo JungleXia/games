@@ -1,66 +1,75 @@
 const pi = Math.PI;
 
-export function flightPoint(from, to, size, { mode, trajectory, variant = 0 }, progress) {
+export function flightPoint(from, to, { mode, trajectory, variant = 0 }, progress) {
   const p = Math.min(1,Math.max(0,progress));
-  const { w, h } = size;
-  if (p === 1) return [...to,trajectory?.kind === 'blink' ? 2 : 0];
+  if (p === 1) return { ...to,phase:trajectory?.kind === 'blink' ? 2 : 0 };
   const arc = Math.sin(p*pi);
   const strength = trajectory?.sway ?? 0;
   const rain = mode === '剑雨';
-  const sx = rain ? to[0]-w*.26 : from[0];
-  const sy = rain ? to[1]-h*.66 : from[1];
+  const sx = rain ? to.x-.23 : from.x;
+  const sy = rain ? to.y-.16 : from.y;
+  const sz = rain ? .69 : from.z;
+  const heading = Math.atan2(to.y-sy,to.x-sx);
   let t = p;
-  let dx = mode === '分裂' ? (variant-1)*.067*w*arc : 0;
-  let dy = ({ 追踪:-.095, 穿透:0, 环绕:-.17, 弹射:.082, 分裂:-.06, 爆炸:-.115 })[mode] ?? 0;
-  dy *= h*arc;
+  let lateral = mode === '分裂' ? (variant-1)*.047*arc : 0;
+  if (mode === '环绕') lateral += .071*arc;
+  let rise = (({ 追踪:.10, 穿透:.015, 环绕:.14, 弹射:.025, 分裂:.083, 爆炸:.15 })[mode] ?? 0)*arc;
   let phase = 0;
-  const fixedLine = mode === '穿透';
-  const sway = strength*(fixedLine ? .24 : rain ? .5 : 1);
-  const screenWing = Math.sign(to[0]-sx) || 1;
+  const sway = strength*(mode==='穿透' ? .34 : rain ? .5 : 1);
   switch (trajectory?.kind) {
     case 'direct':
       t = p*(.78+.22*p);
-      dy *= .40;
+      rise *= .43;
       break;
     case 'orbit':
       t = p*p*(3-2*p);
-      dx += screenWing*w*.16*Math.sin(t*pi*2)*arc*sway;
-      dy -= h*.15*arc*sway;
+      lateral += .19*Math.sin(t*pi*2)*arc*sway;
+      rise += .095*arc*(1.1+Math.cos(t*pi*2))*sway;
       break;
     case 'plunge':
-      t = p**1.3;
-      dx -= screenWing*w*.10*arc*sway;
-      dy -= h*.30*Math.sin((p**.67)*pi)*sway;
+      t = p**1.65;
+      lateral -= .10*arc*sway;
+      rise += .32*Math.sin((p**.64)*pi)*sway;
       break;
     case 'arc':
       t = p**1.12;
-      dy -= h*.26*arc*sway;
+      lateral += .085*arc*sway;
+      rise += .22*arc*sway;
       break;
     case 'weave':
-      dx += w*.035*Math.sin(p*pi*4)*arc*sway;
-      dy += h*.14*Math.sin(p*pi*4)*arc*sway;
+      lateral += .12*Math.sin(p*pi*4)*arc*sway;
+      rise += .09*(1+Math.cos(p*pi*4))*arc*sway;
       break;
     case 'blink':
       phase = p < .28 ? 0 : p < .66 ? 1 : 2;
       t = phase === 0 ? p*.68 : phase === 1 ? .43+(p-.28)*.59 : .81+(p-.66)*.19/.34;
-      dx += screenWing*w*.014*arc*sway;
-      dy += h*(phase===1 ? -.09 : .029)*arc*sway;
+      lateral += (phase===1?-.047:.027)*arc*sway;
+      rise += (phase===1?.11:.024)*arc*sway;
       break;
   }
-  if (mode === '环绕') dx += w*.055*arc;
-  return [sx+(to[0]-sx)*t+dx,sy+(to[1]-sy)*t+dy,phase];
+  return {
+    x:sx+(to.x-sx)*t-Math.sin(heading)*lateral,
+    y:sy+(to.y-sy)*t+Math.cos(heading)*lateral,
+    z:sz+(to.z-sz)*t+rise,phase
+  };
 }
 
-export function flightTrace(from,to,size,style,progress) {
-  const trace = [];
-  for (let step=8;step>=0;step--) trace.push(flightPoint(from,to,size,style,Math.max(0,progress-step*.063)));
-  const [x,y,phase] = trace.at(-1);
-  const [px,py] = trace.at(-2);
-  const segments = trace.reduce((parts,current) => {
-    if (!parts.length || parts.at(-1).at(-1)[2] !== current[2]) parts.push([]);
-    parts.at(-1).push(current);
-    return parts;
-  },[]);
-  const last = segments.at(-1).length > 1;
-  return { segments,x,y,phase,angle:last && (x!==px || y!==py) ? Math.atan2(y-py,x-px) : Math.atan2(to[1]-from[1],to[0]-from[0]) };
+export function flightTrace(from,to,camera,style,progress,steps=8) {
+  const segments=[];
+  let phase=-1;
+  let point,head,tail;
+  for (let i=steps;i>=0;i--) {
+    point=flightPoint(from,to,style,Math.max(0,progress-i*.051));
+    head=camera.project(point);
+    if (point.phase!==phase) {
+      segments.push([]);
+      phase=point.phase;
+    }
+    tail=segments.at(-1).at(-1);
+    segments.at(-1).push([head.x,head.y]);
+  }
+  const start=camera.project(from),end=camera.project(to);
+  const angle=tail&&(tail[0]!==head.x||tail[1]!==head.y) ?
+    Math.atan2(head.y-tail[1],head.x-tail[0]) : Math.atan2(end.y-start.y,end.x-start.x);
+  return { segments,...head,angle,point };
 }

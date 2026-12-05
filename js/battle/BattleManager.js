@@ -4,6 +4,7 @@ import { center, formationPosition } from './FormationManager.js';
 import { dodgePosition } from './BossManager.js';
 import { defendersInZones, prepareMonsterSkill } from './MonsterArts.js';
 import { BattleArts } from './BattleArts.js';
+import { bossForStage, matchingBossCheckpoint, waveRoster } from './Encounter.js';
 
 const entrance = [[.39,.55],[.18,.70],[.76,.56],[.84,.72],[.27,.79],[.67,.79],[.91,.59],[.11,.58],[.58,.56],[.89,.81],[.21,.56],[.71,.69]];
 
@@ -17,7 +18,6 @@ export class BattleManager {
     this.arts = new BattleArts(this);
     this.buffs = {};
     this.time = 0;
-    this.waveAge = 0;
     this.wait = engine.config.balance.battle.startDelay;
     this.passive = 0;
     this.special = null;
@@ -32,6 +32,7 @@ export class BattleManager {
   get boss() { return this.enemies.find(enemy => enemy.drop === 'boss'); }
   get currentBossStage() { return this.stages.current % this.balance.bossEvery === 0; }
   get nextBossStage() { return Math.ceil(this.stages.current / this.balance.bossEvery) * this.balance.bossEvery; }
+  get nextBoss() { return bossForStage(this.config,this.nextBossStage); }
   get gate() { return this.config.balance.cultivation.gates[this.engine.state.player.realm]; }
   get blocked() { return this.stages.current > this.gate && this.stages.current <= this.config.stages.length; }
   get completed() { return this.stages.current > this.config.stages.length; }
@@ -50,32 +51,28 @@ export class BattleManager {
   openWave(restoring = false) {
     const { stages } = this;
     if (!restoring) stages.wave++;
-    this.waveAge = 0;
     this.resume = true;
     const stage = stages.current;
-    if (this.currentBossStage) {
+    const currentBoss=bossForStage(this.config,stage);
+    if (currentBoss) {
       if (!stages.bossDown) {
-        const boss = this.config.bosses[(Math.floor(stage / this.balance.bossEvery) - 1) % this.config.bosses.length];
-        const entity = this.spawn(boss, 0, .69, .61);
-        if (restoring && stages.bossCheckpoint) {
-          entity.hp = entity.maxHp * stages.bossCheckpoint.ratio;
-          entity.age = stages.bossCheckpoint.age;
-          entity.phase = entity.hp / entity.maxHp < entity.phases[1] ? 3 : entity.hp / entity.maxHp < entity.phases[0] ? 2 : 1;
+        const entity = this.spawn(currentBoss,0,.69,.61);
+        const checkpoint = restoring&&matchingBossCheckpoint(this.config,stage,stages.bossCheckpoint);
+        if (checkpoint) {
+          entity.hp = entity.maxHp*checkpoint.ratio;
+          entity.age = checkpoint.age;
+          entity.phase = checkpoint.phase ?? (checkpoint.ratio<entity.phases[1] ? 3 : checkpoint.ratio<entity.phases[0] ? 2 : 1);
         }
         this.enemies.push(entity);
-        this.engine.say(boss.story, 'sys');
-        this.engine.banner(boss.name + ' · 降临');
+        this.engine.say(currentBoss.story,'sys');
+        this.engine.banner(currentBoss.name+' · 降临');
       }
     }
-    const amount = this.currentBossStage ? 4 : Math.min(10, 2 + stages.wave + Math.floor(stage / 5));
-    for (let index = 0; index < amount; index++) {
-      const slot = this.currentBossStage ? index + 1 : index;
+    for (const [index,definition] of waveRoster(this.config,stage,stages.wave,currentBoss).entries()) {
+      const slot = currentBoss ? index+1 : index;
       if (stages.defeated.includes(slot)) continue;
-      const elite = stage > 1 && (index === amount - 1 && (stages.wave === this.waveTotal || stage > 6));
-      const pool = this.config.monsters.filter(enemy => enemy.drop === (elite ? 'elite' : 'normal'));
-      const variety = stage === 1 && stages.wave === 1 ? [0, 1, 2][index] : (stage * 3 + stages.wave + index) % pool.length;
       const [x, y] = entrance[this.currentBossStage ? index + 1 : index];
-      this.enemies.push(this.spawn(pool[variety % pool.length], slot, x, y));
+      this.enemies.push(this.spawn(definition,slot,x,y));
     }
     this.status = this.currentBossStage ? '首领来袭' : '自动战斗';
   }
@@ -99,9 +96,13 @@ export class BattleManager {
       if (fighter.visible && desired !== point && !fighter.dodged) {
         fighter.dodged = true;
         fighter.after = .5;
+        fighter.dodgeAngle = Math.atan2(desired.y-fighter.y,desired.x-fighter.x);
         this.engine.events.emit('evade', { x: fighter.x, y: fighter.y, type: unit.type });
       } else if (desired === point) fighter.dodged = false;
       const pace = Math.min(1, dt * (desired === point ? 5 : 10) * this.fighterTempo(fighter));
+      fighter.prevX=fighter.x;
+      fighter.prevY=fighter.y;
+      fighter.step = Math.hypot(desired.x-fighter.x,desired.y-fighter.y)*pace/Math.max(dt,.001);
       fighter.x += (desired.x - fighter.x) * pace;
       fighter.y += (desired.y - fighter.y) * pace;
     });
@@ -116,6 +117,11 @@ export class BattleManager {
     const active = progression.active;
     const formation = progression.formation;
     this.syncFighters(dt, active, formation);
+    for (const enemy of this.enemies) {
+      enemy.prevX=enemy.x;
+      enemy.prevY=enemy.y;
+      enemy.step=0;
+    }
     if (player.trial) { this.status = '渡劫护阵'; return; }
     for (const id of Object.keys(this.buffs)) this.buffs[id] = Math.max(0, this.buffs[id] - dt);
     if (this.completed) { this.status = '紫霄已平'; return; }
@@ -131,19 +137,18 @@ export class BattleManager {
       return;
     }
     if (!this.enemies.length) {
-      if (this.wait > 0) { this.wait -= dt; return; }
+      this.wait = Math.max(0,this.wait-dt);
+      if (this.wait > 1e-9) return;
       if (!this.resume && this.stages.wave > 0) this.openWave(true);
-      else if (this.resume && this.stages.wave === this.waveTotal) {
+      else if (this.resume && this.stages.wave >= this.waveTotal) {
         this.engine.rewards.clear();
-        this.wait = this.balance.stageDelay;
         this.resume = false;
-      } else if (this.waveAge >= this.balance.waveSpacing || this.stages.wave === 0) {
+      } else {
         this.stages.defeated = [];
         this.openWave();
-      } else this.waveAge += dt;
+      }
       return;
     }
-    this.waveAge += dt;
     this.updateHazards();
     for (const enemy of this.enemies) if (enemy.hp > 0) this.updateEnemy(enemy, dt);
     this.updateProjectiles(dt);
@@ -164,7 +169,7 @@ export class BattleManager {
       this.special = null;
       this.projectiles = [];
       this.hazards = [];
-      this.wait = this.balance.waveDelay;
+      this.wait = this.stages.wave >= this.waveTotal ? this.balance.stageDelay : this.balance.waveDelay;
       this.status = '收整剑阵';
       this.engine.commit();
     }
@@ -196,7 +201,7 @@ export class BattleManager {
       if (enemy.cast.remaining <= 1e-9) {
         const cast = enemy.cast;
         cast.remaining = 0;
-        const hit = this.resolveMonsterCast(cast);
+        const hit = this.resolveMonsterCast(cast,1,enemy);
         enemy.released = { cast, at:this.time };
         enemy.cast = null;
         if (this.special === cast) this.special = null;
@@ -220,6 +225,7 @@ export class BattleManager {
       const speed = dt*enemy.speed*slow*(this.engine.progression.formation.mode === '爆炸' && this.engine.progression.active.length >= 18 ? .68 : 1);
       enemy.x += dx/gap*speed;
       enemy.y += dy/gap*speed;
+      enemy.step=speed/Math.max(dt,.001);
     }
     if (enemy.next > 0) return;
     const visible = [...this.fighters.values()].filter(unit => unit.visible);
@@ -250,7 +256,7 @@ export class BattleManager {
     this.hazards = this.hazards.filter(pool => pool.ticks > 0);
   }
 
-  resolveMonsterCast(cast, ratio = 1) {
+  resolveMonsterCast(cast, ratio = 1, attacker) {
     const visible = [...this.fighters.values()].filter(unit => unit.visible);
     const caught = defendersInZones(visible,cast.areas);
     const { snare,pierce } = cast.profile;
@@ -265,6 +271,15 @@ export class BattleManager {
     const exposure = cast.chip ? cast.chip+(1-cast.chip)*coverage : .72+.28*coverage;
     const dealt = this.damageGate(cast.damage*ratio,exposure,pierce ?? 0);
     if (dealt >= 1) this.engine.events.emit('monsterDamage',{ amount:Math.round(dealt),color:cast.profile.accent });
+    if (attacker && caught.length && cast.empowered && cast.profile.leech) {
+      const [scale,cap]=cast.profile.leech;
+      const healing=Math.min(attacker.maxHp-attacker.hp,dealt*scale,attacker.maxHp*cap);
+      if(healing>0) {
+        attacker.hp+=healing;
+        this.saveBossCheckpoint(attacker);
+        this.engine.events.emit('monsterHeal',{ x:attacker.x,y:attacker.y,amount:Math.round(healing) });
+      }
+    }
     return dealt;
   }
 
@@ -316,7 +331,6 @@ export class BattleManager {
     this.engine.audience.contribute(owner, 'damage', damage);
     this.engine.events.emit('damage', { x: enemy.x, y: enemy.y, damage: Math.ceil(damage), crit, enemy, color:art?.accent });
     if (enemy.drop === 'boss' && enemy.hp > 0) {
-      this.stages.bossCheckpoint = { ratio: enemy.hp / enemy.maxHp, age: Math.min(enemy.age, this.balance.bossWard) };
       const phases = enemy.phases;
       const ratio = enemy.hp / enemy.maxHp;
       const phase = ratio < phases[1] ? 3 : ratio < phases[0] ? 2 : 1;
@@ -325,6 +339,7 @@ export class BattleManager {
         this.engine.say(enemy.name + (phase === 3 ? ' 进入狂暴！' : ' 凝聚妖力，开始释放绝技。'), 'sys');
         this.engine.banner(phase === 3 ? '首领 · 狂暴' : '首领 · 妖力苏醒');
       }
+      this.saveBossCheckpoint(enemy);
     }
     if (enemy.hp !== 0) return damage;
     this.stages.defeated.push(enemy.slot);
@@ -340,6 +355,12 @@ export class BattleManager {
     this.engine.events.emit('defeat', enemy);
     this.engine.commit(false);
     return damage;
+  }
+
+  saveBossCheckpoint(enemy) {
+    this.stages.bossCheckpoint = {
+      id:enemy.id, ratio:enemy.hp/enemy.maxHp, age:Math.min(enemy.age,this.balance.bossWard), phase:enemy.phase
+    };
   }
 
   ultimate(owner, multiplier) {

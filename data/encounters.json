@@ -1,0 +1,178 @@
+{
+  "bosses": {
+    "3": "boss-0",
+    "6": "boss-1",
+    "9": "boss-2",
+    "12": "boss-3",
+    "15": "boss-4",
+    "18": "boss-5",
+    "21": "boss-6",
+    "24": "boss-7",
+    "27": "boss-1",
+    "30": "boss-3",
+    "33": "boss-4",
+    "36": "boss-5",
+    "39": "boss-6",
+    "42": "boss-7",
+    "45": "boss-8"
+  },
+  "entourages": {
+    "boss-3": [
+      "monster-15",
+      "monster-16",
+      "monster-15",
+      "monster-25"
+    ],
+    "boss-4": [
+      "monster-21",
+      "monster-16",
+      "monster-16",
+      "monster-27"
+    ],
+    "boss-5": [
+      "monster-17",
+      "monster-18",
+      "monster-19",
+      "monster-28"
+    ],
+    "boss-6": [
+      "monster-20",
+      "monster-24",
+      "monster-20",
+      "monster-26"
+    ],
+    "boss-7": [
+      "monster-23",
+      "monster-24",
+      "monster-23",
+      "monster-29"
+    ],
+    "boss-8": [
+      "monster-22",
+      "monster-22",
+      "monster-23",
+      "monster-26"
+    ]
+  },
+  "regions": [
+    {
+      "first": 1,
+      "last": 9,
+      "normal": [
+        "monster-0",
+        "monster-1",
+        "monster-2",
+        "monster-3",
+        "monster-4",
+        "monster-5",
+        "monster-6",
+        "monster-7",
+        "monster-8",
+        "monster-9"
+      ],
+      "elite": [
+        "monster-10",
+        "monster-11",
+        "monster-12",
+        "monster-13",
+        "monster-14"
+      ]
+    },
+    {
+      "first": 10,
+      "last": 15,
+      "normal": [
+        "monster-15",
+        "monster-16",
+        "monster-21",
+        "monster-2",
+        "monster-5",
+        "monster-6",
+        "monster-0"
+      ],
+      "elite": [
+        "monster-25",
+        "monster-27",
+        "monster-14",
+        "monster-10"
+      ]
+    },
+    {
+      "first": 16,
+      "last": 21,
+      "normal": [
+        "monster-17",
+        "monster-18",
+        "monster-19",
+        "monster-20",
+        "monster-24",
+        "monster-9",
+        "monster-8",
+        "monster-7"
+      ],
+      "elite": [
+        "monster-28",
+        "monster-26",
+        "monster-11",
+        "monster-13"
+      ]
+    },
+    {
+      "first": 22,
+      "last": 27,
+      "normal": [
+        "monster-23",
+        "monster-20",
+        "monster-24",
+        "monster-17",
+        "monster-3",
+        "monster-4",
+        "monster-1"
+      ],
+      "elite": [
+        "monster-29",
+        "monster-12",
+        "monster-28",
+        "monster-26"
+      ]
+    },
+    {
+      "first": 28,
+      "last": 45,
+      "normal": [
+        "monster-15",
+        "monster-16",
+        "monster-17",
+        "monster-18",
+        "monster-19",
+        "monster-20",
+        "monster-21",
+        "monster-22",
+        "monster-23",
+        "monster-24",
+        "monster-0",
+        "monster-1",
+        "monster-2",
+        "monster-3",
+        "monster-4",
+        "monster-5",
+        "monster-6",
+        "monster-7",
+        "monster-8",
+        "monster-9"
+      ],
+      "elite": [
+        "monster-10",
+        "monster-11",
+        "monster-12",
+        "monster-13",
+        "monster-14",
+        "monster-25",
+        "monster-26",
+        "monster-27",
+        "monster-28",
+        "monster-29"
+      ]
+    }
+  ]
+}

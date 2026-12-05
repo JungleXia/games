@@ -9,6 +9,7 @@ const cues = {
 };
 const melody = [196,247,294,330,294,247,220,196,220,247,294,392,330,294,247,220];
 const attackPitches = { single:622, radius:278, chain:422, line:513, fan:344, field:188 };
+const stormPitches = { jade:142, tide:112, violet:89, eclipse:62 };
 
 export class AudioSystem {
   constructor(engine) {
@@ -20,7 +21,7 @@ export class AudioSystem {
     this.artReady = 0;
     this.monsterReady = 0;
     engine.events.on('giftEffect', id => this.play(id));
-    engine.events.on('lightning', () => this.play('thunder'));
+    engine.events.on('lightning', beat => this.playStorm(beat));
     engine.events.on('defeat', unit => this.play(unit.drop === 'boss' ? 'clear' : 'defeat', .23));
     engine.events.on('skillOffer', () => this.play('choice'));
     engine.events.on('evade', () => this.play('evade', .16));
@@ -77,6 +78,15 @@ export class AudioSystem {
     this.tone(pitch,.14,.027*intensity,warm ? 'triangle' : 'sine',0,art.drain ? .43 : .73);
     this.tone(pitch*(art.guard ? 1.51 : 1.25),.14,.011*intensity,'sine',.054,.94);
     if (art.geometry === 'chain') this.tone(pitch*1.64,.10,.012*intensity,'triangle',.13,.72);
+  }
+
+  playStorm(beat) {
+    if (!this.context || !this.engine.state.settings.sound || document.hidden) return;
+    const pitch=stormPitches[beat.theme];
+    const length=beat.final?.52:.30;
+    const strength=beat.final?1:beat.surge?.76:.58;
+    this.tone(pitch,length,.055*strength,'triangle',0,.42);
+    this.tone(pitch*(beat.guarded?3.2:1.43),length*.64,.018*strength,'sine',.045,.78);
   }
 
   playMonster(cast) {

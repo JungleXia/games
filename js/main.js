@@ -20,8 +20,7 @@ async function start() {
     const engine = new GameEngine(await loadConfig());
     await engine.initialize();
     new UIManager(engine);
-    mountBattleScene(engine,document.getElementById('game-canvas'));
-    engine.run();
+    mountBattleScene(engine,document.getElementById('game-canvas'),() => engine.run());
   } catch (error) {
     console.error(error);
     const node = document.getElementById('save-state');

@@ -160,5 +160,55 @@
     "stat": "crit",
     "value": 0.1,
     "weight": 5
+  },
+  {
+    "id": "thunder-metal",
+    "name": "庚金神雷",
+    "flow": "雷法",
+    "source": "《蜀山剑侠传》第二九三回",
+    "description": "金芒沿狭长剑路贯敌，无视部分防御并短时破甲。",
+    "stat": "crit",
+    "value": 0.07,
+    "weight": 3
+  },
+  {
+    "id": "thunder-wood",
+    "name": "乙木神雷",
+    "flow": "雷法",
+    "source": "《蜀山剑侠传》第二四四回、第二五二回",
+    "description": "青电沿敌群连跳，雷枝缠住命中的妖物。",
+    "stat": "speed",
+    "value": 0.08,
+    "weight": 3
+  },
+  {
+    "id": "thunder-water",
+    "name": "癸水神雷",
+    "flow": "雷法",
+    "source": "《蜀山剑侠传》第二九九回",
+    "description": "水雷随扇形潮线推向前方，显著延缓敌人行进。",
+    "stat": "guard",
+    "value": 0.07,
+    "weight": 3
+  },
+  {
+    "id": "thunder-fire",
+    "name": "丙火神雷",
+    "flow": "雷法",
+    "source": "《蜀山剑侠传》及流浪的蛤蟆《蜀山》离珠宫雷网",
+    "description": "赤雷从上空坠向聚集目标，雷火爆开后留下灼伤。",
+    "stat": "attack",
+    "value": 0.08,
+    "weight": 3
+  },
+  {
+    "id": "thunder-earth",
+    "name": "戊土神雷",
+    "flow": "雷法",
+    "source": "《蜀山剑侠传》第二八八回",
+    "description": "黄雷轰击阵眼周围，地脉震开敌群并临时加固山门护盾。",
+    "stat": "formation",
+    "value": 0.08,
+    "weight": 3
   }
 ]

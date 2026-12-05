@@ -1,5 +1,7 @@
 import { copy, byId } from '../core/GameConfig.js';
 import { metrics, newGame } from '../core/GameState.js';
+import { matchingBossCheckpoint } from '../battle/Encounter.js';
+import { tribulationBeat, tribulationTier } from '../systems/TribulationRules.js';
 
 const plain = value => value && typeof value === 'object' && !Array.isArray(value);
 const whole = (value, min = 0, max = 1e15) => Number.isSafeInteger(value) && value >= min && value <= max;
@@ -38,9 +40,19 @@ export function validateAndMigrate(input, config) {
   requireValid(whole(player.realm, 0, balance.cultivation.realms.length - 1) && whole(player.minor, 0, 3), '境界');
   requireValid(whole(player.level, 1, 10000) && whole(player.realmKills) && whole(player.trialAttempts), '修炼');
   for (const key of ['hp','qi','cultivation','stones','exp']) requireValid(number(player[key]), key);
-  requireValid(player.trial === null || plain(player.trial) && whole(player.trial.hits, 0, balance.cultivation.trialStrikes - 1) &&
-    whole(player.trial.uses, 0, balance.cultivation.shieldUses) && number(player.trial.integrity, 0, 150) &&
-    number(player.trial.timer, 0, balance.cultivation.trialInterval) && typeof player.trial.shield === 'boolean', '渡劫');
+  if (player.trial !== null) {
+    const trial = player.trial;
+    const rules = balance.cultivation;
+    requireValid(plain(trial) && Boolean(rules.pills[player.realm]), '渡劫');
+    if (trial.strikes === undefined) Object.assign(trial, { strikes: 9, legacy: true });
+    requireValid(trial.legacy === true ? trial.strikes === 9 :
+      trial.legacy === undefined && trial.strikes === rules.trialByRealm[player.realm], '渡劫重数');
+    const tier = tribulationTier(rules, player.realm, trial);
+    requireValid(whole(trial.hits, 0, tier.strikes - 1) && whole(trial.uses, 0, tier.shields) &&
+      number(trial.integrity, 0, 150) && typeof trial.shield === 'boolean', '渡劫');
+    const { interval } = tribulationBeat(tier, trial.hits + 1);
+    requireValid(number(trial.timer, 0, interval), '劫雷倒计时');
+  }
   const artifactIds = config.artifacts.map(item => item.id);
   const skillIds = config.skills.map(item => item.id);
   const swordIds = config.swords.map(item => item.id);
@@ -77,7 +89,10 @@ export function validateAndMigrate(input, config) {
     typeof stages.bossDown === 'boolean', '关卡');
   stages.bossCheckpoint ??= null;
   requireValid(stages.bossCheckpoint === null || plain(stages.bossCheckpoint) && !stages.bossDown &&
-    number(stages.bossCheckpoint.ratio, Number.MIN_VALUE, 1) && number(stages.bossCheckpoint.age, 0, balance.battle.bossWard), '首领进度');
+    number(stages.bossCheckpoint.ratio, Number.MIN_VALUE, 1) && number(stages.bossCheckpoint.age, 0, balance.battle.bossWard) &&
+    (stages.bossCheckpoint.id===undefined||byId(config.bosses,stages.bossCheckpoint.id)) &&
+    (stages.bossCheckpoint.phase===undefined||whole(stages.bossCheckpoint.phase,1,3)), '首领进度');
+  stages.bossCheckpoint=matchingBossCheckpoint(config,stages.current,stages.bossCheckpoint);
   requireValid(typeof sect.name === 'string' && sect.name.length > 0 && sect.name.length <= 24 && plain(sect.ranks) && Object.keys(sect.ranks).length <= 200, '宗门');
   const validRank = rank => plain(rank) && ['damage','kills','heal','summon','assist'].every(key => number(rank[key]));
   for (const [name, rank] of Object.entries(sect.ranks)) requireValid(name.length <= 24 && validRank(rank), '战功');

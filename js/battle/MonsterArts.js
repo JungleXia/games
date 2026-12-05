@@ -1,5 +1,6 @@
 import { clamp } from '../core/GameConfig.js';
 import { insideDanger, prepareBossSkill } from './BossManager.js';
+import { bandPath, circlePath } from './BattleSpace.js';
 
 const takePoint = unit => ({ x:unit.x, y:unit.y });
 const circle = (center,radius) => ({ kind:'circle', ...center, radius });
@@ -67,6 +68,7 @@ export function describeMonsterSkill(cast) {
   if (after) effects.push('余留 '+after[0]+' 次 · 每次 '+pct(after[2])+' 初段伤害');
   if (snare) effects.push('迟滞 '+pct(1-snare[0])+' · '+snare[1]+' 秒');
   if (pierce) effects.push('忽略 '+pct(pierce)+' 防御');
+  if (cast.empowered && cast.profile.leech) effects.push('命中弟子时可吸收伤害治疗自身');
   if (cast.chip) effects.push('避开会降低首领余波伤害');
   return { stats:span+' · 蓄力 '+cast.duration+' 秒 · 基础伤害 '+Math.round(cast.damage),effects:effects.join(' · ') };
 }
@@ -96,54 +98,53 @@ const motions = {
 export function monsterPose(cast, recovery = 0) {
   const { origin, aim, duration, remaining, profile } = cast;
   const p = clamp(1-remaining/duration,0,1);
-  const motion = motions[profile.pose];
+  const motion = profile.motion ?? motions[profile.pose];
   const warning = remaining > 0;
-  const draw = warning ? Math.sin(p*Math.PI*.73) : 0;
-  const strike = warning ? 0 : Math.max(0,1-recovery)**1.85;
-  const lift = warning ? draw*motion.wind : strike*motion.rise;
+  const ease = t => t*t*(3-2*t);
+  const lunge = ease(clamp((p-.77)/.23,0,1));
+  const draw = warning ? ease(Math.min(1,p/.69))*(1-lunge) : 0;
+  const strike = warning ? lunge : 1-ease(clamp(recovery,0,1));
+  const slam = profile.pose==='hammer' || profile.pose==='ram' || profile.pose==='dive';
+  const crest = motion.rise*(slam ? .28 : .80);
+  const lift = draw*motion.wind+strike*crest;
   const reach = strike*motion.drive-draw*motion.back;
   const side = Math.sign(aim.x-origin.x) || 1;
   const sway = (motion.sway ?? 0)*Math.sin(p*Math.PI*1.4+recovery*4)*Math.max(draw,strike);
+  const landing = slam ? .30*Math.sin(clamp(recovery*2.2,0,1)*Math.PI) : 0;
   return {
     x:clamp((aim.x-origin.x)*reach,-.25,.25),
     y:clamp((aim.y-origin.y)*reach,-.19,.19)+sway,
     lift, tilt:side*motion.tilt*(strike-draw*.48),
-    wide:1+motion.squash*draw*.35+strike*.10,
-    tall:1-motion.squash*draw+strike*motion.squash*.4
+    yaw:side*(strike*.38+draw*.27),
+    bend:side*(strike*.18-draw*.31)*Math.min(1,.3+Math.abs(motion.tilt)),
+    drag:side*(draw*.06-landing*.40),
+    wide:1+motion.squash*draw*.35+strike*.10+landing,
+    tall:1-motion.squash*draw+strike*motion.squash*.4-landing*.75
   };
 }
 
-export function drawMonsterZones(ctx,cast,w,h,amount,burst = false) {
+export function drawMonsterZones(ctx,cast,camera,amount,burst = false) {
   const color = cast.profile?.color ?? cast.color;
   const accent = cast.profile?.accent ?? cast.color;
+  const { project,w,h } = camera;
   ctx.save();
-  ctx.scale(w,h);
   for (const area of cast.areas) {
-    ctx.save();
-    ctx.translate(area.x,area.y);
-    ctx.rotate(area.angle ?? 0);
     ctx.beginPath();
-    const { kind,radius } = area;
+    const { kind,radius,x,y,angle } = area;
     if (kind === 'circle' || kind === 'annulus') {
-      ctx.arc(0,0,radius,0,Math.PI*2);
-      if (kind==='annulus') {
-        ctx.moveTo(area.inner,0);
-        ctx.arc(0,0,area.inner,0,Math.PI*2,true);
-      }
+      circlePath(ctx,project,x,y,radius);
+      if (kind==='annulus') circlePath(ctx,project,x,y,area.inner);
     } else if (kind === 'fan') {
-      ctx.moveTo(0,0);
-      ctx.arc(0,0,radius,-area.halfAngle,area.halfAngle);
-      ctx.closePath();
-    } else ctx.rect(-area.extent,-radius,area.extent*2,radius*2);
+      circlePath(ctx,project,x,y,radius,{start:angle-area.halfAngle,end:angle+area.halfAngle,sector:true});
+    } else bandPath(ctx,project,x,y,angle,-area.extent,area.extent,radius);
     ctx.fillStyle=color;
     ctx.globalAlpha=amount*(burst ? .65 : .6);
-    ctx.fill();
+    ctx.fill('evenodd');
     ctx.globalAlpha=burst ? amount : .84;
-    ctx.lineWidth=1.6/Math.min(w,h);
+    ctx.lineWidth=1.6;
     ctx.strokeStyle=accent;
-    if (!burst) ctx.setLineDash([.016,.010]);
+    if (!burst) ctx.setLineDash([.016*Math.min(w,h),.010*Math.min(w,h)]);
     ctx.stroke();
-    ctx.restore();
   }
   ctx.restore();
 }

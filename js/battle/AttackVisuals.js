@@ -1,3 +1,6 @@
+import { bandPath, circlePath } from './BattleSpace.js';
+import { drawElementalThunder } from './ThunderVisuals.js';
+
 const tau = Math.PI*2;
 
 export const artRecipes = {
@@ -46,7 +49,11 @@ export const artRecipes = {
   'rune-crown':['grid','elements','runeRing'],
   'heaven-rain':['rain','rings','stars','rays'],
   'beast-claw':['claws','mist','sparks'],
-  'trial-bolt':['bolts','runeRing','shield'],
+  'metal-thunder':['lance','cut','sparks'],
+  'wood-thunder':['roots','nodes'],
+  'water-thunder':['waves','crystals'],
+  'fire-thunder':['fire','flameSpire','embers'],
+  'earth-thunder':['rubble','shock','shield'],
   'wolf-fangs':['fangs','claws'],
   'bat-rake':['wings','claws','mist'],
   'venom-pool':['poison','rings'],
@@ -67,7 +74,34 @@ export const artRecipes = {
   'demon-spark':['flameSpire','void'],
   'demon-rift':['shear','rubble','crescent','rays'],
   'dragon-tide':['waves','spines','shock','mist'],
-  'nether-embers':['flameSpire','spiral','runeRing','embers']
+  'nether-embers':['flameSpire','spiral','runeRing','embers'],
+  'silk-sting':['sparks','wings','runeRing'],
+  'scorpion-spore':['poison','spines','mist'],
+  'banner-gust':['scrolls','waves','sparks'],
+  'ghost-burn':['flameSpire','nodes','fire'],
+  'banner-bite':['fangs','scrolls','claws'],
+  'bone-hinge':['shell','shear','cut'],
+  'centipede-scorch':['fire','spines','rings'],
+  'minor-shadow':['void','claws','comet'],
+  'broken-echo':['mirror','rays','petals'],
+  'bone-wisp':['runeRing','nodes','waves'],
+  'xin-bloodknife':['crescent','poison','rays'],
+  'yin-swords':['lance','spines','nodes'],
+  'yu-ink-poison':['seal','poison','scrolls'],
+  'ge-soul-flame':['flameSpire','waves','petals'],
+  'ice-track':['crystals','spines','waves','rings'],
+  'jade-elder':['wings','sparks','spiral'],
+  'silkworm-deluge':['wings','spiral','stars','poison'],
+  'venom-command':['waves','poison','claws'],
+  'venom-fence':['poison','runeRing','roots','shock'],
+  'corpse-sigil':['scrolls','void','rays'],
+  'beast-banner':['scrolls','fangs','grid','waves'],
+  'ghost-mace':['rubble','shell','void'],
+  'five-ghosts':['shell','nodes','runeRing','bolts'],
+  'mirror-well':['mirror','clear-sheen','diamonds'],
+  'mirror-prison':['mirror','grid','crystals','rays'],
+  'scarlet-form':['claws','lance','void'],
+  'blood-refraction':['cross','crescent','void','spiral']
 };
 
 function stroke(ctx, points, color, width = 2) {
@@ -109,34 +143,26 @@ function lightning(ctx,x0,y0,x1,y1,seed,color,width) {
   stroke(ctx,path,'#fff8ec',Math.max(1,width*.36));
 }
 
-export function drawArtRange(ctx, visual, width, height, alpha = .8) {
+export function drawArtRange(ctx, visual, camera, alpha = .8) {
   const { art, origin, center, direction, marks } = visual;
+  const { project,w,h } = camera;
   ctx.save();
-  ctx.scale(width,height);
   ctx.beginPath();
-  if (art.geometry === 'radius') ctx.arc(center.x,center.y,art.radius,0,tau);
+  if (art.geometry === 'radius') circlePath(ctx,project,center.x,center.y,art.radius);
   else if (art.geometry === 'fan') {
-    ctx.moveTo(origin.x,origin.y);
-    ctx.arc(origin.x,origin.y,art.radius,direction-art.angle,direction+art.angle);
-    ctx.closePath();
-  } else if (art.geometry === 'line') {
-    ctx.translate(origin.x,origin.y);
-    ctx.rotate(direction);
-    ctx.rect(0,-art.radius,art.reach,art.radius*2);
-  } else if (art.geometry === 'field') ctx.rect(.035,.08,.93,.84);
+    circlePath(ctx,project,origin.x,origin.y,art.radius,{start:direction-art.angle,end:direction+art.angle,sector:true});
+  } else if (art.geometry === 'line') bandPath(ctx,project,origin.x,origin.y,direction,0,art.reach,art.radius);
+  else if (art.geometry === 'field') bandPath(ctx,project,.5,.5,0,-.465,.465,.42);
   else if (art.geometry === 'chain') {
-    for (const mark of marks) {
-      ctx.moveTo(mark.x+.023,mark.y);
-      ctx.arc(mark.x,mark.y,.023,0,tau);
-    }
-  } else ctx.arc(center.x,center.y,.035,0,tau);
+    for (const mark of marks) circlePath(ctx,project,mark.x,mark.y,.023);
+  } else circlePath(ctx,project,center.x,center.y,.035);
   ctx.fillStyle=art.color;
   ctx.globalAlpha=alpha*.10;
   ctx.fill();
   ctx.strokeStyle=art.accent;
   ctx.globalAlpha=alpha*.65;
-  ctx.setLineDash([.012,.009]);
-  ctx.lineWidth=1.35/Math.min(width,height);
+  ctx.setLineDash([.012*Math.min(w,h),.009*Math.min(w,h)]);
+  ctx.lineWidth=1.35;
   ctx.stroke();
   ctx.restore();
 }
@@ -248,6 +274,7 @@ const layers = {
     }
   },
   mirror(ctx,f) { ellipse(ctx,0,-f.r*.13,f.r*.38,f.r*.44,f.accent,4);ellipse(ctx,0,-f.r*.13,f.r*.29,f.r*.33,f.color,2); },
+  'clear-sheen'(ctx,f) { ellipse(ctx,0,0,f.r*.82,f.r*.46,f.accent,1.6,-.33);layers.sparks(ctx,f); },
   shield(ctx,f) {
     ctx.beginPath();ctx.ellipse(0,0,f.r*.75,f.r*.58,0,Math.PI,tau);ctx.strokeStyle=f.accent;ctx.lineWidth=3;ctx.stroke();
     ellipse(ctx,0,0,f.r*.75,f.r*.24,f.color,2);
@@ -431,14 +458,20 @@ const layers = {
 
 const directed = new Set(['line','fan']);
 
-export function drawArtImpact(ctx,visual,width,height,time,quality = '高',texture) {
+export function drawArtImpact(ctx,visual,camera,time,quality = '高',texture) {
   const { art, center, origin, aim, marks } = visual;
+  const { w:width,h:height,project }=camera;
   const progress = Math.min(1,Math.max(0,time));
-  const size = Math.min(width,height);
-  const radius = Math.max(24,Math.min(size*.46,size*(art.radius || .10)*(art.geometry==='line' ? 3.5 : 1.45)));
-  const x = art.geometry === 'field' ? width*.5 : center.x*width;
-  const y = art.geometry === 'field' ? height*.58 : center.y*height-8;
-  const angle = directed.has(art.geometry) ? Math.atan2((aim.y-origin.y)*height,(aim.x-origin.x)*width) : 0;
+  if (art.element) drawElementalThunder(ctx,visual,camera,progress,quality);
+  const p=project(art.geometry==='field'?{x:.5,y:.58}:center);
+  const size = Math.min(width,height)*p.scale;
+  const radius = Math.max(20,Math.min(size*.46,size*(art.radius || .10)*(art.geometry==='line' ? 3.5 : 1.45)));
+  const x=p.x,y=p.y-8*p.scale;
+  let angle=0;
+  if (directed.has(art.geometry)) {
+    const a=project(aim),o=project(origin);
+    angle=Math.atan2(a.y-o.y,a.x-o.x);
+  }
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(angle);
@@ -458,13 +491,18 @@ export function drawArtImpact(ctx,visual,width,height,time,quality = '高',textu
     ctx.drawImage(texture,-tw/2,-th*.6,tw,th);
     ctx.restore();
   }
+  const cos=Math.cos(angle),sin=Math.sin(angle);
   const spec = { r:radius*(.69+progress*.58), t:progress, color:art.color, accent:art.accent,
-    count:quality==='低'?Math.min(art.motifs,6):art.motifs, marks: marks.map(mark => [mark.x*width-x,mark.y*height-y]) };
+    count:quality==='低'?Math.min(art.motifs,6):art.motifs, marks: marks.map(mark => {
+      const p=project(mark);
+      const dx=p.x-x,dy=p.y-y;
+      return [dx*cos+dy*sin,dy*cos-dx*sin];
+    }) };
   for (const layer of artRecipes[art.style]) layers[layer](ctx,spec);
   ctx.restore();
 }
 
-export function drawMonsterImpact(ctx,cast,width,height,progress,quality,texture) {
+export function drawMonsterImpact(ctx,cast,camera,progress,quality,texture) {
   const { profile } = cast;
   for (const area of cast.areas) {
     const center = area.kind === 'fan' ? { x:area.x+Math.cos(area.angle)*area.radius*.58,
@@ -474,6 +512,6 @@ export function drawMonsterImpact(ctx,cast,width,height,progress,quality,texture
     const aim = { x:center.x+Math.cos(angle)*.13, y:center.y+Math.sin(angle)*.13 };
     const art = { style:profile.style, color:profile.color, accent:profile.accent, motifs:5,
       geometry:directed ? 'line' : 'radius', radius:area.kind==='band' ? area.radius*1.12 : area.radius };
-    drawArtImpact(ctx,{ art, center, origin:center, aim, marks:[] },width,height,progress,quality,texture);
+    drawArtImpact(ctx,{ art, center, origin:center, aim, marks:[] },camera,progress,quality,texture);
   }
 }

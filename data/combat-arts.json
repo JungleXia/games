@@ -34,7 +34,12 @@
     "skill-14": {"label": "玄印诀", "style": "seal-stamp", "color": "#ff9976", "accent": "#ffe7b0", "geometry": "radius", "power": 1.2, "targets": 4, "radius": 0.153, "cooldown": 7.6, "mode": "爆炸", "slow": [0.5, 1.65], "guard": [0.16, 2.7], "motifs": 4},
     "skill-15": {"label": "缩地诀", "style": "portal-hop", "color": "#7fe5ee", "accent": "#a891ff", "geometry": "chain", "power": 1.16, "targets": 3, "radius": 0.29, "cooldown": 5.9, "mode": "弹射", "boost": [0.12, 2.8], "motifs": 3},
     "skill-16": {"label": "剑遁术", "style": "blink-slash", "color": "#d9afff", "accent": "#e6ffff", "geometry": "line", "power": 1.56, "targets": 4, "radius": 0.064, "cooldown": 6.7, "mode": "穿透", "reach": 0.62, "crit": 0.15, "motifs": 5},
-    "skill-17": {"label": "虚空诀", "style": "star-collapse", "color": "#b8a1fd", "accent": "#ffb8ec", "geometry": "radius", "power": 1.44, "targets": 7, "radius": 0.203, "cooldown": 9.4, "mode": "爆炸", "expose": [0.25, 2.5], "motifs": 11}
+    "skill-17": {"label": "虚空诀", "style": "star-collapse", "color": "#b8a1fd", "accent": "#ffb8ec", "geometry": "radius", "power": 1.44, "targets": 7, "radius": 0.203, "cooldown": 9.4, "mode": "爆炸", "expose": [0.25, 2.5], "motifs": 11},
+    "thunder-metal": {"label":"庚金神雷","element":"metal","style":"metal-thunder","color":"#edc77b","accent":"#fff6cf","geometry":"line","power":1.92,"targets":4,"radius":0.052,"reach":0.68,"cooldown":8.4,"mode":"穿透","pierce":0.56,"expose":[0.18,2.6],"falloff":0.72,"motifs":5},
+    "thunder-wood": {"label":"乙木神雷","element":"wood","style":"wood-thunder","color":"#73e6a5","accent":"#d4ffba","geometry":"chain","power":1.25,"targets":5,"radius":0.225,"cooldown":7.5,"mode":"弹射","slow":[0.69,2.7],"falloff":0.77,"motifs":6},
+    "thunder-water": {"label":"癸水神雷","element":"water","style":"water-thunder","color":"#78c8ff","accent":"#d2faff","geometry":"fan","power":1.20,"targets":6,"radius":0.42,"angle":0.94,"cooldown":8.1,"mode":"分裂","slow":[0.48,3.3],"falloff":0.67,"motifs":7},
+    "thunder-fire": {"label":"丙火神雷","element":"fire","style":"fire-thunder","color":"#ff783e","accent":"#ffdc90","geometry":"radius","power":1.86,"targets":5,"radius":0.15,"cooldown":9.3,"mode":"剑雨","burn":[0.22,3,0.55],"falloff":0.69,"motifs":8},
+    "thunder-earth": {"label":"戊土神雷","element":"earth","style":"earth-thunder","color":"#e0ab60","accent":"#ffe1a0","geometry":"radius","areaAt":"self","power":1.48,"targets":7,"radius":0.28,"cooldown":9.1,"mode":"爆炸","guard":[0.25,3.3],"falloff":0.64,"motifs":9}
   },
   "characters": {
     "0": {"label": "青云一剑", "style": "mountain-cleave", "color": "#7febd8", "accent": "#fff0a5", "geometry": "line", "power": 1.4, "targets": 3, "radius": 0.049, "cooldown": 5.5, "mode": "穿透", "reach": 0.42, "pierce": 0.3, "motifs": 4},
@@ -54,7 +59,6 @@
   },
   "specials": {
     "ultimate": {"label": "万剑归宗", "style": "heaven-rain", "color": "#ffe39a", "accent": "#ffffda", "geometry": "field", "power": 1, "targets": 12, "radius": 1, "cooldown": 24, "mode": "剑雨", "falloff": 1, "motifs": 22},
-    "beast": {"label": "灵兽扑击", "style": "beast-claw", "color": "#a9f1b6", "accent": "#eaffac", "geometry": "fan", "power": 0.79, "targets": 3, "radius": 0.29, "cooldown": 1.25, "mode": "爆炸", "angle": 0.66, "motifs": 3},
-    "trial": {"label": "九雷渡劫", "style": "trial-bolt", "color": "#ce99ff", "accent": "#fff4ff", "geometry": "radius", "power": 0, "targets": 1, "radius": 0.22, "cooldown": 1.05, "mode": "剑雨", "motifs": 9}
+    "beast": {"label": "灵兽扑击", "style": "beast-claw", "color": "#a9f1b6", "accent": "#eaffac", "geometry": "fan", "power": 0.79, "targets": 3, "radius": 0.29, "cooldown": 1.25, "mode": "爆炸", "angle": 0.66, "motifs": 3}
   }
 }

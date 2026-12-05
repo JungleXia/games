@@ -8,6 +8,10 @@ export class BattleUI {
     this.engine = engine;
     this.values = new WeakMap();
     this.nodes = Object.fromEntries(['chapter','stage-title','stage-story','live-label','audience-count','stats','arena','stage-pill','wave-pill','arena-banner','boss-bar','formation','hp','combat-status','auto','pause','speed','rank-scope','ranks','messages','danmaku-toggle','gift-buttons'].map(id => [id,$(id)]));
+    this.nodes['arena-gate']=$('arena-gate');
+    this.nodes['arena-gate-detail']=$('arena-gate-detail');
+    this.nodes['arena-trial']=$('arena-trial');
+    for (const id of ['trial-hud','trial-title','trial-next','trial-shield']) this.nodes[id]=$(id);
     $('rank-title').insertAdjacentHTML('afterbegin',icon('trophy'));
     this.rankView = null;
     this.nodes['rank-scope'].addEventListener('click', () => {
@@ -16,7 +20,9 @@ export class BattleUI {
     });
     $('feed-title').insertAdjacentHTML('afterbegin',icon('chat'));
     $('interaction-title').insertAdjacentHTML('afterbegin',icon('gift'));
-    $('interaction-title').nextElementSibling.innerHTML = '<button class="plain-button small" data-action="training">招式演武</button> <button class="plain-button small" data-action="gifts">更多礼物</button>';
+    const interactionTools=$('interaction-title').nextElementSibling;
+    interactionTools.innerHTML = '<button class="plain-button small" data-action="training">招式演武</button> <button class="plain-button small" data-action="training" data-detail="monsters">敌谱</button> <button class="plain-button small" data-action="gifts">更多礼物</button>';
+    this.scout=interactionTools.querySelector('[data-detail="monsters"]');
     engine.events.on('message', data => this.message(data));
     engine.events.on('banner', text => this.banner(text));
     engine.events.on('replaced', () => {
@@ -71,6 +77,21 @@ export class BattleUI {
     if (atBottom) root.scrollTop = root.scrollHeight;
   }
 
+  renderTrial(trial, tribulation) {
+    this.nodes['trial-hud'].hidden=!trial;
+    if (!trial) return;
+    const tier=tribulation.tier;
+    const beat=tribulation.nextBeat;
+    const left=tier.shields-trial.uses;
+    this.nodes['trial-hud'].dataset.theme=tier.theme;
+    this.set('trial-title',tier.name);
+    const label=beat.final?'末雷':beat.surge?'重雷':'天雷';
+    this.set('trial-next',label+' '+beat.index+' · '+trial.timer.toFixed(1)+' 秒 · 预计伤害 '+beat.damage.toFixed(1)+
+      meter((1-trial.timer/beat.interval)*100,'劫雷蓄势'),true);
+    this.set('trial-shield',trial.shield?'镜光已布':'镜光护阵 · '+left+' 次');
+    this.nodes['trial-shield'].disabled=trial.shield||left===0;
+  }
+
   render() {
     const eng = this.engine;
     const { progression, state, audience, battle, stage, tribulation } = eng;
@@ -97,11 +118,28 @@ export class BattleUI {
     this.nodes.arena.dataset.scene = stage.scene;
     this.nodes.arena.classList.toggle('in-trial',Boolean(player.trial));
     this.set('stage-pill',icon('flag') + stageValue,true);
-    this.set('wave-pill',player.trial ? '天雷 ' + player.trial.hits + ' / ' + eng.config.balance.cultivation.trialStrikes :
-      battle.currentBossStage && !battle.blocked ? '首领战' : battle.completed ? '守阵完成' : battle.blocked ? '境界考验' : '第 ' + Math.max(1,stages.wave) + ' / ' + battle.waveTotal + ' 波');
+    let waveLabel='第 ' + Math.max(1,stages.wave) + ' / ' + battle.waveTotal + ' 波';
+    if (player.trial) waveLabel='天雷 ' + player.trial.hits + ' / ' + tribulation.tier.strikes;
+    else if (battle.completed) waveLabel='守阵完成';
+    else if (battle.blocked) waveLabel='境界考验';
+    else if (!battle.enemies.length && battle.wait>1e-9) {
+      const label=stages.wave>=battle.waveTotal ? '战后结算' : '下一波';
+      waveLabel=label+' · '+Math.ceil(battle.wait)+' 秒';
+    } else if (battle.currentBossStage) waveLabel='首领战';
+    this.set('wave-pill',waveLabel);
+    const atGate=battle.blocked && !player.trial;
+    this.nodes['arena-gate'].hidden=!atGate;
+    if (atGate) {
+      this.set('arena-gate-detail',tribulation.instruction);
+      this.nodes['arena-trial'].hidden=!tribulation.ready;
+    }
+    this.renderTrial(player.trial,tribulation);
     const boss = battle.boss;
-    this.nodes['boss-bar'].hidden = !boss;
-    if (boss) {
+    const scout=boss ?? battle.nextBoss ?? eng.config.bosses[0];
+    this.scout.dataset.id=scout.id;
+    this.scout.title='查看'+scout.name+'及其他敌人';
+    this.nodes['boss-bar'].hidden = !boss||Boolean(player.trial);
+    if (boss && !player.trial) {
       const cast = battle.special;
       const warning = cast ? '<div class="boss-cast"><strong>' + escape(cast.label) + '</strong><span>' +
         Math.max(0,cast.remaining).toFixed(1) + ' 秒</span></div>' + meter((1 - cast.remaining / cast.duration) * 100,'技能蓄力') : '';
@@ -111,7 +149,7 @@ export class BattleUI {
     this.set('formation',icon('formation') + '<div><strong>' + progression.formation.name + '</strong><small>' + active + ' 名剑修 <span>·</span> ' + battle.enemies.length + ' 只妖魔</small></div>',true);
     const hpPct = player.trial ? player.trial.integrity : battle.shieldRatio() * 100;
     this.set('hp','<strong>' + (player.trial ? '渡劫护阵' : '山门护盾') + '</strong>' + meter(hpPct,'护盾') +
-      '<small>' + (player.trial ? Math.ceil(hpPct) + '% · 镜光 ' + (eng.config.balance.cultivation.shieldUses - player.trial.uses) + ' 次' : format(player.hp) + ' / ' + format(progression.maxHp)) + '</small>',true);
+      '<small>' + (player.trial ? Math.ceil(hpPct) + '% · 镜光 ' + (tribulation.tier.shields - player.trial.uses) + ' 次' : format(player.hp) + ' / ' + format(progression.maxHp)) + '</small>',true);
     this.set('combat-status',eng.paused ? '已暂停' : battle.status);
     this.nodes.auto.setAttribute('aria-pressed',String(settings.auto));
     this.set('auto',settings.auto ? '自动直播' : '直播已停');
@@ -138,7 +176,7 @@ export class BattleUI {
     const gifts = [join,...['stones','heal','sword','ultimate'].map(id => byId(eng.config.gifts,id))];
     const tail = player.trial
       ? { id:'', name:'镜光护阵', description:player.trial.shield ? '已布下镜光' : '抵御下一道雷', icon:'shield', tone:'gold', action:'shield' }
-      : tribulation.ready ? { id:'', name:'开启渡劫', description:'九道天雷', icon:'spark', tone:'gold', action:'trial' } : null;
+      : tribulation.ready ? { id:'', name:'开启渡劫', description:tribulation.tier.name, icon:'spark', tone:'gold', action:'trial' } : null;
     if (tail) gifts[gifts.length-1] = tail;
     this.set('gift-buttons',gifts.map(gift => {
       const action = gift.action ?? (gift.id ? 'gift' : 'join');

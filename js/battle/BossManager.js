@@ -11,6 +11,8 @@ export function prepareBossSkill(enemy, front) {
   const enraged = enemy.phase === 3;
   const aim = front ?? center;
   const radius = width * (enraged ? 1.2 : 1);
+  const ring = (x,y,r=radius) => ({kind:'circle',x:clamp(x,.10,.90),y:clamp(y,.38,.93),radius:r});
+  const band = (x,y,angle,extent,r=radius) => ({kind:'band',x,y,angle,extent,radius:r});
   let areas;
   if (pattern === 'cleave') {
     const angle = Math.atan2(aim.y - enemy.y, aim.x - enemy.x);
@@ -19,6 +21,30 @@ export function prepareBossSkill(enemy, front) {
     const tide = y => ({ kind: 'band', x: .5, y, angle: 0, extent: .53, radius });
     areas = [tide(aim.y)];
     if (enraged) areas.push(tide(aim.y - .17));
+  } else if (pattern==='swarm') {
+    areas=[ring(aim.x,aim.y),ring(aim.x-.14,aim.y+.078,radius*.83),ring(aim.x+.14,aim.y-.075,radius*.83)];
+    if (enraged) areas.push(ring(aim.x-.16,aim.y-.089,radius*.77),ring(aim.x+.16,aim.y+.085,radius*.77));
+  } else if (pattern==='venom') {
+    const halo={kind:'annulus',x:aim.x,y:aim.y,radius,inner:radius*.50};
+    areas=[halo];
+    if (enraged) areas.push(band(aim.x,aim.y,Math.PI/2,.25,.021));
+  } else if (pattern==='banners') {
+    const widths=enraged ? [-.19,0,.19] : [-.095,.095];
+    areas=widths.map(offset=>band(clamp(aim.x+offset,.12,.88),.68,Math.PI/2,.27));
+  } else if (pattern==='pentacle') {
+    const spacing=enraged ? .133 : .159;
+    areas=Array.from({length:5},(_,i)=>{
+      const angle=i*Math.PI*2/5-Math.PI/2;
+      return ring(aim.x+Math.cos(angle)*spacing,aim.y+Math.sin(angle)*spacing*.76,radius*.75);
+    });
+  } else if (pattern==='reflections') {
+    const mirror=Math.abs(1-aim.x*2)<.13 ? aim.x-.19 : 1-aim.x;
+    areas=[ring(aim.x,aim.y),ring(mirror,aim.y-.05,radius*.89)];
+    if (enraged) areas.push(ring(aim.x+.17,aim.y+.09,radius*.74),ring(mirror-.11,aim.y+.11,radius*.74));
+  } else if (pattern==='blood-cross') {
+    const angle=Math.atan2(aim.y-enemy.y,aim.x-enemy.x);
+    areas=[band(aim.x,aim.y,angle,.67)];
+    if (enraged) areas.push(band(aim.x,aim.y,angle+Math.PI*.52,.52,radius*.88));
   } else {
     areas = [{ kind: 'circle', x: aim.x, y: aim.y, radius }];
     if (enraged) {

@@ -1,4 +1,4 @@
-export const configFiles = ['balance','characters','monsters','bosses','swords','artifacts','formations','stages','stories','skills','combos','drops','gifts','buildings','items','tasks','combat-arts','monster-arts'];
+export const configFiles = ['balance','characters','monsters','bosses','swords','artifacts','formations','stages','stories','skills','combos','drops','gifts','buildings','items','tasks','combat-arts','monster-arts','encounters'];
 
 export async function loadConfig() {
   const embedded = document.getElementById('embedded-config');
