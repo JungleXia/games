@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>山魈回扑 · 2.5D 动效预览</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Microsoft YaHei", system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #111d20; color: #f4f0df; }
+    main { width: min(100% - 24px, 440px); margin: 16px auto; }
+    h1 { font-size: 1.1rem; font-weight: 600; margin: 0 0 10px; }
+    .scene { position: relative; overflow: hidden; border-radius: 12px; background: #233737; }
+    canvas { display: block; width: 100%; aspect-ratio: 9 / 16; }
+    .status { position: absolute; text-align: center; top: 12px; left: 12px; right: 12px; pointer-events: none; }
+    .status span { display: inline-block; border-radius: 6px; padding: 7px 12px; background: #101a20ec; font-weight: 600; }
+    .status[data-open="true"] span { color: #ffe8ae; box-shadow: inset 0 -2px #d69b4e; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; margin: 10px 0; }
+    button { min-height: 44px; border: 1px solid #657a77; border-radius: 7px; background: #203437; color: inherit; font: inherit; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #e7c684; outline-offset: 2px; }
+    #guard { color: #1c2927; background: #e6cc8e; font-weight: 700; }
+    #guard:disabled { opacity: .55; }
+    input { width: 100%; accent-color: #e6cc8e; display: block; }
+    .note { color: #bdc9c0; font-size: .8rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>山魈回扑 · 2.5D 动效预览</h1>
+    <div class="scene">
+      <canvas id="stage" width="810" height="1440" role="img" aria-label="斜俯视战场中的山魈回扑动作"></canvas>
+      <div class="status" id="status" aria-live="polite"><span>正在读取动作图</span></div>
+    </div>
+    <div class="controls">
+      <button id="toggle" disabled>播放</button>
+      <button id="replay" disabled>重播</button>
+      <button id="guard" disabled>护法</button>
+    </div>
+    <input id="scrub" type="range" min="0" max="4" step=".02" value="0" aria-label="动作进度" disabled>
+    <p class="note">蓄势与扑击合计 1.6 秒。落点圈打开时点「护法」，可查看受击和护住两种落地反馈。</p>
+  </main>
+  <script>
+    const canvas = document.querySelector('#stage');
+    const ctx = canvas.getContext('2d');
+    const status = document.querySelector('#status');
+    const toggle = document.querySelector('#toggle');
+    const replay = document.querySelector('#replay');
+    const guardButton = document.querySelector('#guard');
+    const scrub = document.querySelector('#scrub');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const width = 405;
+    const height = 720;
+    const duration = 4;
+    const warningAt = .55;
+    const launchAt = 1.70;
+    const impactAt = 2.15;
+    const recoverAt = 2.56;
+    const origin = {x: 261, y: 415};
+    const target = {x: 147, y: 566};
+    // Source rectangles follow the actual atlas gutters, including the wider airborne pose.
+    const frames = {
+      idle: {crop: [43, 14, 522, 615], size: 228, anchor: [.54, .93]},
+      coil: {crop: [619, 104, 576, 515], size: 240, anchor: [.51, .94]},
+      air: {crop: [7, 669, 641, 616], size: 247, anchor: [.51, .73]},
+      land: {crop: [648, 695, 540, 581], size: 222, anchor: [.52, .95]}
+    };
+    const particles = Array.from({length: 12}, (_, index) => ({
+      angle: index * 2.4, speed: 40 + index * 6, size: 1.6 + (index % 3)
+    }));
+    let elapsed = 0;
+    let lastTime = 0;
+    let playing = false;
+    let guarded = false;
+    let backdrop;
+    let atlas;
+
+    const clamp = n => Math.max(0, Math.min(1, n));
+    const mix = (from, to, t) => from + (to - from) * t;
+
+
+    function loadImage(source) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(source));
+        img.src = source;
+      });
+    }
+
+    function ellipse(x, y, rx, ry) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    }
+
+    function drawBackdrop(jolt) {
+      const ratio = Math.max((width + 12) / backdrop.width, (height + 12) / backdrop.height);
+      const w = backdrop.width * ratio;
+      const h = backdrop.height * ratio;
+      ctx.drawImage(backdrop, (width - w) / 2 - jolt * .22, (height - h) / 2, w, h);
+      const shade = ctx.createLinearGradient(0, 0, 0, height);
+      shade.addColorStop(0, '#0c252340');
+      shade.addColorStop(.55, '#11232520');
+      shade.addColorStop(1, '#0c1b23a8');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    function drawWarning(p) {
+      ellipse(target.x, target.y, 56, 23);
+      ctx.fillStyle = guarded ? '#4adcac35' : '#e88b3e40';
+      ctx.fill();
+      ctx.strokeStyle = guarded ? '#a6f9cf' : '#ffc676';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ellipse(target.x, target.y, mix(67, 18, p), mix(27, 8, p));
+      ctx.globalAlpha = .65;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    function drawShadow(x, y, scale, lift) {
+      const softness = 1 + lift / 210;
+      const vertical = 18 * scale * softness;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(3.15, 1);
+      const shade = ctx.createRadialGradient(0, 0, 1, 0, 0, vertical);
+      shade.addColorStop(0, lift > 0 ? '#09161773' : '#091617ce');
+      shade.addColorStop(1, '#09161700');
+      ellipse(0, 0, vertical, vertical);
+      ctx.fillStyle = shade;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPose(frame, x, y, scale, lift, angle = 0, squash = 1) {
+      const w = frame.size * scale;
+      const h = w * frame.crop[3] / frame.crop[2];
+      ctx.save();
+      ctx.translate(x, y - lift);
+      ctx.rotate(angle);
+      ctx.scale(1 + (1 - squash) * .3, squash);
+      ctx.drawImage(atlas, ...frame.crop, -w * frame.anchor[0], -h * frame.anchor[1], w, h);
+      ctx.restore();
+    }
+
+    function drawImpact(age) {
+      if (age < 0 || age >= .57) return;
+      const phase = age / .57;
+      ctx.save();
+      ctx.globalAlpha = (1 - phase) ** 2;
+      ctx.strokeStyle = guarded ? '#c2ffdf' : '#f7ce93';
+      ctx.lineWidth = guarded ? 3 : 2;
+      ellipse(target.x, target.y, 31 + phase * 106, 11 + phase * 30);
+      ctx.stroke();
+      if (guarded) {
+        ctx.beginPath();
+        ctx.ellipse(target.x, target.y - 12, 54, 43, 0, Math.PI, Math.PI * 2);
+        ctx.fillStyle = '#79ebca48';
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.fillStyle = guarded ? '#acffdd' : '#e9d1a1';
+      for (const p of particles) {
+        const distance = (13 + p.speed * age * 2);
+        const x = target.x + Math.cos(p.angle) * distance;
+        const y = target.y + Math.sin(p.angle) * distance * .28 - 55 * age * (1 - phase);
+        ellipse(x, y, p.size, p.size * .6);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      const age = elapsed - impactAt;
+      const airborne = elapsed >= launchAt && elapsed < impactAt;
+      const landing = elapsed >= impactAt && elapsed < recoverAt;
+      const warning = elapsed >= warningAt && elapsed < impactAt;
+      const impactShock = !reducedMotion && age >= 0 && age < .18 ? Math.sin(age * 122) * (1 - age / .18) * (guarded ? 2 : 4) : 0;
+      const leap = clamp((elapsed - launchAt) / (impactAt - launchAt));
+
+      const depth = leap;
+      const groundX = mix(origin.x, target.x, depth);
+      const groundY = mix(origin.y, target.y, depth);
+      const scale = mix(.78, 1.16, depth);
+      const lift = airborne ? Math.sin(leap * Math.PI) * 72 : 0;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      drawBackdrop(impactShock);
+      ctx.translate(impactShock, 0);
+      if (warning) drawWarning(clamp((elapsed - warningAt) / (impactAt - warningAt)));
+      drawShadow(groundX, groundY, scale, lift);
+      const pose = airborne ? frames.air : landing ? frames.land : warning ? frames.coil : frames.idle;
+      const lean = airborne ? mix(-.12, .06, leap) : landing ? .06 * (1 - clamp(age / .32)) : 0;
+      const braced = landing ? mix(.91, 1, clamp(age / .27)) : 1;
+      drawPose(pose, groundX, groundY, scale, lift, lean, braced);
+      drawImpact(age);
+
+      const label = warning
+        ? (guarded ? '护法已就绪' : '山魈回扑 · 护法')
+        : landing
+          ? (guarded ? '护盾接住回扑' : '山魈落地')
+          : elapsed >= recoverAt ? '收势' : '山魈 · 待机';
+      if (status.textContent !== label) status.firstElementChild.textContent = label;
+      status.dataset.open = String(warning);
+      guardButton.disabled = !warning || guarded;
+      scrub.value = elapsed;
+    }
+
+    function setPlaying(value) {
+      playing = value;
+      toggle.textContent = playing ? '暂停' : '播放';
+      lastTime = 0;
+    }
+
+    function startOver() {
+      elapsed = 0;
+      guarded = false;
+      setPlaying(true);
+      draw();
+    }
+
+    function tick(now) {
+      if (playing) {
+        if (lastTime) elapsed = Math.min(duration, elapsed + Math.min(.05, (now - lastTime) / 1000));
+        lastTime = now;
+        if (elapsed === duration) setPlaying(false);
+        draw();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    Promise.all([loadImage('../../backgrounds/bg_mountain_001.webp'), loadImage('pounce-poses.png')])
+      .then(([scene, character]) => {
+        backdrop = scene;
+        atlas = character;
+        toggle.disabled = replay.disabled = scrub.disabled = false;
+        toggle.addEventListener('click', () => {
+          if (elapsed === duration) startOver();
+          else setPlaying(!playing);
+        });
+        replay.addEventListener('click', startOver);
+        guardButton.addEventListener('click', () => {
+          guarded = true;
+          draw();
+        });
+        scrub.addEventListener('input', () => {
+          setPlaying(false);
+          elapsed = Number(scrub.value);
+          guarded = false;
+          draw();
+        });
+        draw();
+        setPlaying(!reducedMotion);
+        requestAnimationFrame(tick);
+      })
+      .catch(() => {
+        status.firstElementChild.textContent = '动作图加载失败，请在项目目录打开预览';
+      });
+  </script>
+</body>
+</html>

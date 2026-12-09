@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>万剑仙劫 · 弹幕控台</title>
+<link rel="stylesheet" href="css/live-console.css">
+</head>
+<body>
+<main>
+  <header><h1>弹幕控台</h1><p id="connection" role="status">等待直播画面连接</p></header>
+  <section class="readout" aria-label="直播战况">
+    <p id="battleTitle">等待战况</p><strong id="onAirCue"></strong>
+    <progress id="stageHealth" max="100" value="100" aria-label="防线气血"></progress>
+    <p id="stageStatus"></p>
+  </section>
+  <fieldset id="controls" disabled>
+    <legend>领剑操作</legend>
+    <button type="button" id="advance">开战</button>
+    <div class="actions">
+      <button type="button" data-action="护法">护法</button>
+      <button type="button" data-action="集火">集火</button>
+      <button type="button" data-action="小心心">小心心援礼</button>
+    </div>
+    <div id="choices" class="actions" hidden></div>
+  </fieldset>
+  <form id="chat" class="panel">
+    <h2>观众弹幕</h2>
+    <fieldset id="chatControls" disabled>
+      <label>道号 <input id="viewer" maxlength="12" value="松间客" required></label>
+      <label>模拟身份 <input id="viewerId" maxlength="100" placeholder="同名观众可填写不同身份"></label>
+      <label>弹幕 <input id="text" maxlength="12" value="1" required></label>
+      <div class="actions">
+        <button type="submit">发送</button>
+        <button id="fill" type="button">回放满席</button>
+        <button id="entry" type="button">预览进房</button>
+      </div>
+    </fieldset>
+  </form>
+  <p id="feedback" role="status"></p>
+  <details class="panel" id="giftPanel">
+    <summary>礼物回放</summary>
+    <form id="giftForm">
+      <fieldset id="giftControls" disabled>
+        <label>模拟礼物 <select id="giftSku">
+          <option value="heart">千年肉芝</option>
+          <option value="thunder">天雷令</option>
+          <option value="twins">紫青双剑</option>
+          <option value="barge">元江金船</option>
+        </select></label>
+        <p>沿用上方观众身份。有效援护共用12秒调息。</p>
+        <div class="actions">
+          <button type="submit">模拟送礼</button>
+          <button type="button" id="giftCombo">回放连击 1→3→2→3</button>
+          <button type="button" id="giftRepeat">重推上一笔</button>
+          <button type="button" id="giftRefund">撤销最近一笔独立礼物</button>
+        </div>
+      </fieldset>
+    </form>
+    <p id="giftTotal">礼物净额 0 件</p>
+    <ol id="giftReceipts" aria-label="最近礼物回执"></ol>
+  </details>
+  <details class="panel" id="liveSettings">
+    <summary>直播回放设置</summary>
+    <form id="timing">
+      <fieldset id="timingControls" disabled>
+        <label class="check"><input id="enabled" type="checkbox" checked>启用敌招与渡劫延迟回放</label>
+        <div class="timing">
+          <label>预告秒数 <input id="preview" type="number" min="1" max="5" step=".1" value="2" required></label>
+          <label>宽限秒数 <input id="grace" type="number" min="0" max="1.5" step=".1" value=".8" required></label>
+        </div>
+        <button type="submit">应用到下次开战或渡劫</button>
+      </fieldset>
+    </form>
+    <label>观众弹幕模拟传输秒数 <input id="delay" type="number" min="0" max="5" step=".1" value="0"></label>
+    <p id="currentTiming"></p>
+  </details>
+  <details class="panel" id="pairing">
+    <summary>手机与电脑配对</summary>
+    <p>在手机直播页展开战况，生成邀请口令。将口令粘贴到这里，再把应答口令贴回手机。</p>
+    <label>手机邀请口令 <textarea id="offer" rows="2" spellcheck="false"></textarea></label>
+    <button id="answerButton" type="button">生成应答口令</button>
+    <label>控台应答口令 <textarea id="answer" rows="2" readonly></textarea></label>
+    <p id="peerStatus" role="status"></p>
+  </details>
+</main>
+<script type="module" src="js/world/LiveConsole.js"></script>
+</body>
+</html>

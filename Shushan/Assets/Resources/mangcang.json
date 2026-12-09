@@ -1,0 +1,30 @@
+{
+  "title": "林口遇剑",
+  "stages": [
+    {
+      "name": "林口截敌",
+      "objective": "截住下山的追兽，守住林口。",
+      "foes": 6,
+      "health": 25,
+      "spawnInterval": 2,
+      "reward": 2
+    },
+    {
+      "name": "护猿过木",
+      "objective": "护送猩猿越过倒木。红圈聚拢时护法。",
+      "foes": 7,
+      "health": 28,
+      "spawnInterval": 2.3,
+      "crossingTime": 27,
+      "reward": 3
+    },
+    {
+      "name": "紫郢斩魈",
+      "objective": "击破山魈守势，再集火引它转身，给英琼出剑的机会。",
+      "foes": 1,
+      "health": 180,
+      "spawnInterval": 1,
+      "reward": 5
+    }
+  ]
+}

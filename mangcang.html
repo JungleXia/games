@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>莽苍逢紫郢 · 林口遇剑</title><link rel="stylesheet" href="css/mangcang.css"></head>
+<body class="h5" data-view="play"><main>
+<section class="land"><div id="arena" aria-label="莽苍山三维战场"></div>
+<header><a href="./index.html">‹ 回山门</a><p>卷一 · 莽苍逢紫郢</p><h1>林口遇剑</h1>
+<div id="stageVitals"><span>防线</span><b id="stageVitalsText">100 / 100</b><progress id="stageHp" max="100" value="100" aria-label="防线气血"></progress></div>
+<div id="furnaceProgress" aria-label="三炉状态" hidden><span></span><span></span><span></span></div>
+<p id="wardProgress" hidden></p>
+</header>
+<div id="arrival" role="status" hidden><i aria-hidden="true"></i><span></span></div>
+<div id="giftFloat" hidden></div>
+<div id="battleCue" hidden><span class="sigil" aria-hidden="true"></span><div><small></small><strong></strong></div><i></i></div>
+<div id="caption" aria-live="polite"></div>
+<div id="stageDock">
+  <div id="stageChoices" aria-label="本关奇遇" hidden></div>
+  <div id="playControls" hidden>
+    <button type="button" id="stageAdvance" disabled>入山中</button>
+    <button type="button" data-quick="护法" hidden>护法</button>
+    <button type="button" data-quick="集火" hidden>集火</button>
+  </div>
+  <div class="stage-nav">
+    <a id="liveConsoleLink" href="./live-console.html" target="_blank" rel="noopener">弹幕控台</a>
+    <button type="button" id="stageAuto" aria-pressed="false" hidden>自动推进</button>
+    <button type="button" id="stageBag" hidden>行囊</button>
+    <button type="button" id="stageFold" aria-expanded="false" aria-controls="chapterTools">展开战况</button>
+  </div>
+</div>
+</section>
+<aside id="chapterTools" hidden><div class="chapter"><span id="number"></span><div class="chapter-actions"><a id="openLive" href="./mangcang.html?view=live">直播画面</a><button id="sound" type="button" aria-label="配乐和音效" aria-pressed="false">静音</button><button id="profile">角色行囊</button></div></div>
+<h2 id="title">入山中…</h2><p id="objective"></p><div class="hp"><label for="health" id="hpLabel">防线</label><b id="hpText"></b></div><progress id="health" max="100" value="100"></progress>
+<p id="status" role="status"></p><details id="pool" hidden><summary>山魈掉落</summary><p id="lootList"></p></details><div id="awards"></div>
+<button id="advance" class="primary" disabled>入山中</button>
+<div id="build"></div><div id="draft"></div><button id="practice" hidden>返回上一关修炼</button><button id="frontier" hidden>返回最高关</button>
+<form id="revisit" hidden><label>重访已过关卡 <input id="destination" type="number" min="1" step="1" required></label><button>前往寻宝</button></form>
+<button id="rematch" hidden>再战山魈</button>
+<div class="combat"><button data-action="集火">集火</button><button data-action="护法">护法</button><button data-action="小心心">小心心援礼</button></div>
+<form id="orders"><label>本地弹幕</label><div><input id="name" maxlength="12" value="松间客" aria-label="观众道号"><input id="command" maxlength="12" value="1" aria-label="指令，例如 1、集火、护法"><button>发送</button></div><button type="button" id="previewEntry">预览观众进房</button></form>
+<p id="feedback" aria-live="polite"></p>
+<details id="roomPanel"><summary id="members">本地房间</summary>
+  <button type="button" id="fillSeats">回放满席与援阵</button>
+  <label for="roomViewer">回放观众</label><select id="roomViewer"><option value="">选择已登记道友</option></select>
+  <p id="seatStatus"></p>
+  <div class="room-actions">
+    <button type="button" id="actAs">代发弹幕</button>
+    <button type="button" id="roomDisconnect">断线</button>
+    <button type="button" id="roomReconnect">重连</button>
+    <button type="button" id="roomLeave">离席</button>
+  </div>
+  <details class="live-replay">
+    <summary>直播延迟回放</summary>
+    <label class="live-enabled"><input id="liveEnabled" type="checkbox">启用敌招延迟回放</label>
+    <div class="live-timing">
+      <label>预告秒数 <input id="livePreview" type="number" min="1" max="5" step="0.1" value="2"></label>
+      <label>宽限秒数 <input id="liveGrace" type="number" min="0" max="1.5" step="0.1" value="0.8"></label>
+    </div>
+    <label>观众弹幕模拟传输秒数 <input id="viewerDelay" type="number" min="0" max="5" step="0.1" value="0"></label>
+    <p id="liveTimingStatus"></p>
+  </details>
+  <details id="roomReceipt" hidden><summary id="roomReceiptTitle">最近战果回执</summary><ul id="roomReceiptRows"></ul></details>
+</details>
+<details id="stagePair">
+  <summary>手机与电脑配对</summary>
+  <p>在手机上生成邀请口令，到电脑控台生成应答，再贴回这里。</p>
+  <button type="button" id="stageOffer">生成邀请口令</button>
+  <label>手机邀请口令 <textarea id="stageInvite" rows="2" readonly></textarea></label>
+  <label>控台应答口令 <textarea id="stageAnswer" rows="2" spellcheck="false"></textarea></label>
+  <button type="button" id="stageConnect">连接控台</button>
+  <p id="stagePeerStatus" role="status"></p>
+</details>
+</aside>
+</main><dialog id="sheet"><form method="dialog"><button aria-label="关闭行囊">关闭</button></form><h2>剑修行囊</h2><label>查看剑修 <select id="who"></select></label><div id="character"></div></dialog>
+<script type="module" src="js/world/chapter.js"></script></body></html>

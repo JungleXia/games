@@ -1,0 +1,28 @@
+{
+  "region": "峨眉云海",
+  "destination": "慈云地宫",
+  "size": 500,
+  "spawnZ": 74,
+  "bossZ": -42,
+  "bossId": "BOS_R01",
+  "boss": "慈云探路妖僧",
+  "bossHp": 9460,
+  "swordId": "S01_1",
+  "sword": "青锋剑",
+  "reward": "松纹青钢剑",
+  "rewardMultiplier": 1.45,
+  "hit": 256,
+  "range": 44,
+  "trialStrikes": 3,
+  "flight": [
+    0,
+    2,
+    36
+  ],
+  "phases": [
+    0.66,
+    0.32
+  ],
+  "windup": 1.08,
+  "attackRate": 3.4
+}

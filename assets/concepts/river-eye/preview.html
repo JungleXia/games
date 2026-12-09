@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岷江炼寒光 · 关卡动效试演</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#0a1818;color:#f1e8d6;font:16px/1.5 "Microsoft YaHei",sans-serif}
+main{display:grid;grid-template-columns:min(58vw,50.6vh) minmax(270px,340px);max-width:820px;margin:auto;min-height:100svh;justify-content:center}
+.stage{position:relative;align-self:start;aspect-ratio:9/16;overflow:hidden;background:#17353a url("../../production/web/river-eye.webp") center/cover no-repeat}
+canvas{position:absolute;width:100%;height:100%}
+header{position:absolute;left:14px;right:14px;top:12px;text-shadow:0 2px 7px #102725,0 1px 2px #172a29;pointer-events:none}
+h1{font:600 clamp(23px,5vw,37px)/1.2 "KaiTi",serif;margin:4px 0 0;letter-spacing:.05em}
+header span{font-size:.85rem;color:#f6e4b4}
+#cue{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border:1px solid #8fe2cc;background:#102b2bea;padding:7px 10px 9px;text-align:center;pointer-events:none}
+#cue[hidden]{display:none}
+#cue[data-action="集火"]{border-color:#f4b56e}
+#cue[data-phase="预告"]{border-style:dashed}
+#cue strong{display:block;font-size:clamp(19px,4.7vw,24px);line-height:1.25}
+#cue span{font-size:.86rem}
+#cue i{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#e7c279;transform-origin:left;transform:scaleX(var(--progress,0))}
+#outcome{position:absolute;bottom:7%;left:12px;right:12px;margin:0 auto;width:max-content;max-width:calc(100% - 24px);background:#142925e8;padding:5px 9px;text-align:center;pointer-events:none}
+#outcome:empty{display:none}
+aside{padding:15px;background:#122928}
+aside h2{font-size:1.1rem;font-weight:600;margin:0 0 8px}
+aside p{margin:.45rem 0;color:#c8d9d1}
+.group{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+button{font:inherit;min-height:44px;color:inherit;background:#25423a;border:1px solid #789082;border-radius:5px;padding:5px 9px;cursor:pointer}
+button[aria-pressed="true"],#start{color:#182b26;background:#e4c77e;border-color:#e4c77e}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid #f7d693;outline-offset:2px}
+label{display:flex;align-items:center;min-height:42px;gap:6px;color:#d9e7dc}
+label[hidden]{display:none}
+#result{min-height:3em}
+#controls{position:sticky;bottom:0;background:#122928;padding-bottom:3px}
+@media(max-width:680px){
+main{display:block}
+.stage{width:min(100%,38.25svh);margin:0 auto}
+aside{padding:7px 12px}
+#controls{top:auto}
+aside h2{display:none}
+}
+</style>
+<script src="preview.js" defer></script>
+</head>
+<body>
+<main>
+<section class="stage" aria-label="岷江水眼战场画面">
+  <canvas id="arena" width="450" height="800" aria-hidden="true"></canvas>
+  <header><span id="where">岷江炼寒光 · 关卡试演</span><h1 id="title"></h1></header>
+  <div id="cue" hidden><span></span><strong></strong><i></i></div>
+  <p id="outcome"></p>
+</section>
+<aside>
+  <h2>选择关卡</h2>
+  <nav class="group" aria-label="试演关卡">
+    <button type="button" data-floor="94">94 · 守炉</button>
+    <button type="button" data-floor="98">98 · 试障</button>
+    <button type="button" data-floor="100">100 · 寒螭</button>
+  </nav>
+  <label id="loadout"><input id="seal" type="checkbox" checked>装备地阴火术</label>
+  <p id="goal"></p>
+  <div id="controls" class="group">
+    <button id="start" type="button" disabled>载入素材</button>
+    <button type="button" data-order="护法" disabled>护法</button>
+    <button type="button" data-order="集火" disabled>集火</button>
+  </div>
+  <p id="result" role="status"></p>
+</aside>
+</main>
+</body>
+</html>
