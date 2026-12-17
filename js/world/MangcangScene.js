@@ -3,7 +3,7 @@ import * as T from "../../assets/vendor/three-r160.module.js";
 import {EncounterEffects,shankui,yude,templeCourt} from "./ChapterPerformance.js";
 import {templeMaster,CiyunArts,ciyunFrame,ciyunMark} from "./CiyunMasters.js";
 import {library} from "./SwordLibrary.js";
-import {PaintedActors} from "./PaintedActors.js";
+import {PaintedActors} from "./PaintedActors.js?v=20261213b";
 import {ChapterBackdrop} from "./ChapterBackdrop.js";
 import {lateEncounterArt,regionalArt} from "./CampaignArt.js";
 import {shankuiMotion,shankuiSwordTime} from "./ShankuiPerformance.js";
@@ -13,6 +13,9 @@ import {RiverWardArts} from "./RiverWardArts.js";
 import {ColdDrakeArts,coldDrakePose} from "./ColdDrakeArts.js";
 import {riverWave} from "./RiverApproach.js";
 import {RiverEscortArts} from "./RiverEscortArts.js";
+import {createCameraState, stepCameraRig} from "./CameraRig.js";
+import {DioramaStage} from "./DioramaStage.js";
+import {SwordVfx, computeSwordArc} from "./SwordVfx.js?v=20261213b";
 
 const encounterArt={
   4:{name:"trialApe",widths:[2.9,3.15,4.0,3.4]},
@@ -52,10 +55,25 @@ export class MangcangScene {
     this.backdrop=new ChapterBackdrop(container);
     this.scene.fog=new T.FogExp2(0xbbd0c2,.013);
     this.camera=new T.PerspectiveCamera(44,1,.1,300);
-    this.scene.add(new T.HemisphereLight(0xffefd7,0x587366,2.2));
-    const light=new T.DirectionalLight(0xffdda0,2.3);
-    light.position.set(-18,40,-10);
-    this.scene.add(light);
+    this.hemiLight=new T.HemisphereLight(0xffefd7,0x587366,2.2);
+    this.scene.add(this.hemiLight);
+    this.dirLight=new T.DirectionalLight(0xffdda0,2.3);
+    this.dirLight.position.set(-18,40,-10);
+    this.scene.add(this.dirLight);
+    this.diorama=new DioramaStage(this.scene,this.hemiLight,this.dirLight);
+    this.swordVfx=new SwordVfx(this.scene);
+    this.cameraState=createCameraState();
+    this.enemyHits=new Map();
+    this.tilt={x:0,y:0,targetX:0,targetY:0};
+    container.addEventListener("pointermove",e=>{
+      const r=container.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      this.tilt.targetX=((e.clientX-r.left)/r.width-.5)*2;
+      this.tilt.targetY=((e.clientY-r.top)/r.height-.5)*2;
+    },{passive:true});
+    container.addEventListener("pointerleave",()=>{this.tilt.targetX=0;this.tilt.targetY=0;},{passive:true});
+    container.addEventListener("pointerup",()=>{this.tilt.targetX=0;this.tilt.targetY=0;},{passive:true});
+    this.reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
     this.forms={box:new T.BoxGeometry(),orb:new T.IcosahedronGeometry(1,1),
       trunk:new T.CylinderGeometry(.82,1,1,8), peak:new T.ConeGeometry(1,1,7)};
     this.materials=new Map();
@@ -95,7 +113,7 @@ export class MangcangScene {
     this.enemies=new Map();
     this.fighters=new Map();
     this.hero=this.person(0x8b483d);
-    this.hero.position.set(9,0,-2);
+    this.hero.position.set(6.9,0,-2);
     this.caption(this.hero,"李英琼",4.4);
     this.teacher=this.group();
     this.teacher.position.set(8,.1,-1);
@@ -162,19 +180,6 @@ export class MangcangScene {
       deck.material.color.set(0xb1a090);
       deck.material.needsUpdate=true;
     });
-    for(let i=0;i<44;i++){
-      const side=i%2?1:-1;
-      const x=side*(12+((i*37)%32)), z=(i*19)%70-46;
-      const h=3+i%7;
-      p("trunk",0x544e3a,x,h*.5,z,.36,h,.35);
-      for(let j=0;j<3;j++) p("orb",j%2?0x315c4c:0x476f55,x+j*.36,h+j*1.2,z,2.7-j*.45,1.05,2.5-j*.4);
-      p("orb",0x6f8272,x*.88,.55,z+1,1.6,.9,2);
-    }
-    for(let i=0;i<26;i++){
-      const x=(i%13-6)*10, z=-44-Math.floor(i/13)*35;
-      const h=18+(i*17%32);
-      p("peak",i%3?0x587e73:0x779888,x,h*.42-4,z,9+i%7,h,12);
-    }
     const batches=new Map();
     for(const m of this.scene.children.filter(o=>o.isMesh)){
       const key=m.geometry.uuid+m.material.uuid;
@@ -417,12 +422,33 @@ export class MangcangScene {
   draw(game){
     const t=game.time;
     const isShankui=game.index===2;
-    const zoom=isShankui?1.23:game.coldDrake?1.13:1;
-    if(this.camera.zoom!==zoom){
-      this.camera.zoom=zoom;
+    const mountainBoss=isShankui?game.foes.find(foe=>foe.boss):null;
+    const focusFoe=mountainBoss||game.foes.find(f=>f.boss||f.captain)||game.foes[0];
+    this.tilt.x+=(this.tilt.targetX-this.tilt.x)*.12;
+    this.tilt.y+=(this.tilt.targetY-this.tilt.y)*.12;
+    const rig=stepCameraRig(this.cameraState,{
+      aspect:this.camera.aspect||.5625,
+      time:t,
+      phase:game.phase,
+      warning:game.warning,
+      finisher:Boolean(game.finisher),
+      isShankui,
+      coldDrake:Boolean(game.coldDrake),
+      guarded:Boolean(game.shield>0||game.guarded),
+      enemyImpact:game.enemyImpact,
+      trialImpactAt:Number.isFinite(this.trialArt.at)?this.trialArt.at/1000:-Infinity,
+      focusX:focusFoe?.x??0,
+      focusZ:focusFoe?.z??-3.8,
+      tiltX:this.tilt.x,
+      tiltY:this.tilt.y,
+      reducedMotion:this.reducedMotion
+    });
+    this.camera.position.set(rig.x,rig.y,rig.z);
+    this.camera.lookAt(rig.lookX,rig.lookY,rig.lookZ);
+    if(Math.abs(this.camera.zoom-rig.zoom)>.0005){
+      this.camera.zoom=rig.zoom;
       this.camera.updateProjectionMatrix();
     }
-    const mountainBoss=isShankui?game.foes.find(foe=>foe.boss):null;
     const shankuiFrame=mountainBoss?shankuiMotion(game,mountainBoss):null;
     const forestFrame=forestMove(game);
     if(game.index>2 && game.index<25)this.art.load("forest-strikes");
@@ -433,6 +459,7 @@ export class MangcangScene {
     this.scene.background=painted?null:this.landColor;
     this.temple.visible=temple && !painted;
     this.valley.visible=!temple && !painted;
+    this.diorama.update(t,game,painted);
     if(this.streamMap && this.valley.visible)this.streamMap.offset.y=(t*.045)%1;
     for(const {sprite,pose,width} of this.valleyProps){
       sprite.visible=game.index<25;
@@ -476,9 +503,15 @@ export class MangcangScene {
     for(const foe of game.foes){
       if(!this.enemies.has(foe.id))this.enemies.set(foe.id,this.enemy(game,foe));
       const g=this.enemies.get(foe.id);
-      g.position.set(foe.x,Math.abs(Math.sin(t*3+foe.id))*.13,foe.z);
+      const hitAge=t-(this.enemyHits.get(foe.id)??-Infinity);
+      const recoil=hitAge>=0 && hitAge<.18?Math.sin((hitAge/.18)*Math.PI):0;
+      g.position.set(foe.x,Math.abs(Math.sin(t*3+foe.id))*.13+recoil*.12,foe.z-recoil*.42);
       g.rotation.y=game.finisher?Math.PI*.6:Math.sin(t*1.5)*.15;
       g.visible=!game.finisher || t<game.finisher-.5;
+      const spr=g.userData.artSprite;
+      if(spr && !game.riverStage){
+        spr.material.color.setHex(recoil>.25?0xfff0c8:0xffffff);
+      }
       if(foe===mountainBoss){
         g.position.y=shankuiFrame.y;
         g.position.z=shankuiFrame.z;
@@ -524,6 +557,7 @@ export class MangcangScene {
       }
       this.fighters.delete(key);
     }
+    const activeTrails=new Set();
     names.forEach(name=>{
       const member=game.members.get(name),i=member?.seat??0,label=game.nameOf(name);
       if(!this.fighters.has(name)){
@@ -531,9 +565,25 @@ export class MangcangScene {
         const body=this.person(robes[i%robes.length]);
         const tag=this.caption(body,label,3.95);
         const sword=this.blade(i?0x9ad4bc:0xf7e1a3);
-        this.fighters.set(name,{body,sword,tag,label,entered:i===0?now-650:now});
+        // 脚踏御剑飞行底座（水平悬浮灵剑 + 脚底青金云气光环）
+        const mount=new T.Group();
+        mount.userData.keepVisible=true;
+        const mountBlade=this.blade(i?0x84e3c8:0xffe49c);
+        this.scene.remove(mountBlade);
+        mountBlade.rotation.set(-Math.PI/2,0,0);
+        mountBlade.scale.set(1.25,1.35,1.25);
+        mountBlade.position.set(0,-.14,.25);
+        const cloudRing=new T.Mesh(
+          new T.TorusGeometry(.95,.05,8,32),
+          new T.MeshBasicMaterial({color:i?0x8ef0d4:0xffe394,transparent:true,opacity:.58,depthWrite:false,blending:T.AdditiveBlending})
+        );
+        cloudRing.rotation.x=Math.PI/2;
+        cloudRing.position.y=-.22;
+        mount.add(mountBlade,cloudRing);
+        body.add(mount);
+        this.fighters.set(name,{body,sword,mount,cloudRing,tag,label,entered:i===0?now-650:now});
       }
-      const fighter=this.fighters.get(name),{body,sword,entered}=fighter;
+      const fighter=this.fighters.get(name),{body,sword,mount,cloudRing,entered}=fighter;
       if(fighter.label!==label){
         body.remove(fighter.tag);
         fighter.tag.material.map.dispose();fighter.tag.material.dispose();
@@ -550,26 +600,49 @@ export class MangcangScene {
         sword.children[0].material=this.materials.get(i?0x9ad4bc:0xf7e1a3);delete sword.userData.tint;
       }
       const remaining=Math.pow(1-Math.min(1,(now-entered)/650),2);
-      const x=(i%5-2)*3.1,z=5+Math.floor(i/5)*3;
-      body.position.set(x+(i%2?1:-1)*6*remaining,.4+3*remaining,z+3*remaining);
-      body.rotation.z=remaining*(i%2?.18:-.18);
-      sword.rotation.x=-Math.PI/2;
+      const patrolX=Math.sin(t*1.15+i*1.35)*.45;
+      const hover=Math.sin(t*2.8+i*1.1)*.16;
+      const x=(i%5-2)*3.1+patrolX,z=5+Math.floor(i/5)*3;
+      body.position.set(x+(i%2?1:-1)*6*remaining,.76+hover+3.2*remaining,z+3*remaining);
+      body.rotation.z=remaining*(i%2?.18:-.18)-Math.cos(t*1.15+i*1.35)*.05;
+      if(cloudRing){
+        cloudRing.rotation.z=t*2.4+i;
+        const pulse=.92+.12*Math.sin(t*4+i);
+        cloudRing.scale.setScalar(pulse);
+      }
+      if(mount)mount.visible=body.visible;
+      sword.rotation.set(-Math.PI/2,0,0);
       sword.position.copy(body.position);
       sword.position.y-=.12;
       const shot=game.shots.find(s=>s.seat===i);
       const pose=remaining>.18?1:remaining>0?2:shot?3:0;
       this.art.draw(body,"cultivator",pose,[2.25,3.05,3.15,2.9][pose]);
       if(shot){
-        const k=Math.sin(Math.min(1,(t-shot.at)/.45)*Math.PI);
+        const progress=Math.min(1,(t-shot.at)/.45);
         const target=this.enemies.get(shot.targetId)?.position;
-        sword.position.x+=((target?.x??shot.x)-sword.position.x)*k;
-        sword.position.z+=((target?.z??shot.z)-sword.position.z)*k;
-        sword.position.y+=(1.8+(target?.y??0))*k;
-        body.rotation.x=-.12*k;
+        const startPos={x:body.position.x,y:body.position.y+1.15,z:body.position.z-.2};
+        const targetPos={x:target?.x??shot.x,y:1.55+(target?.y??0),z:target?.z??shot.z};
+        const arc=computeSwordArc(startPos,targetPos,i,progress);
+        sword.position.set(arc.x,arc.y,arc.z);
+        sword.rotation.set(-Math.PI/2+Math.atan2(arc.dy,Math.hypot(arc.dx,arc.dz))*.45,0,-Math.atan2(arc.dx,-arc.dz));
+        const trailColor=tint||(i?0x9ad4bc:0xf7e1a3);
+        this.swordVfx.updateTrail(i,startPos,targetPos,progress,trailColor);
+        activeTrails.add(i);
+        const shotKey=i+":"+shot.at.toFixed(3);
+        if(arc.impactMoment && !this.swordVfx.firedShots.has(shotKey)){
+          this.swordVfx.firedShots.add(shotKey);
+          this.swordVfx.triggerBurst(targetPos.x,targetPos.y,targetPos.z,t,trailColor);
+          if(shot.targetId!==undefined)this.enemyHits.set(shot.targetId,t);
+          if(i===0)this.swordVfx.spawnCallout("hit",targetPos.x,targetPos.y+1.8,targetPos.z,t);
+        }
+        body.rotation.x=-.14*Math.sin(progress*Math.PI);
       }else{
         body.rotation.x=0;
       }
     });
+    this.swordVfx.hideUnusedTrails(activeTrails);
+    const leaderPos=this.fighters.get(game.host)?.body?.position??null;
+    this.swordVfx.update(t,game,leaderPos);
     this.ring.visible=!game.coldDrake && !riverWave(game) && game.warning>0 && game.phase==="fight";
     this.shield.visible=game.shield>0 && game.phase==="fight";
     for(const ring of [this.ring,this.shield])ring.position.set(game.index===1?game.escortX:0,1.4,game.index===1?2:5);
@@ -581,7 +654,7 @@ export class MangcangScene {
       const outbound=Math.min(1,(finishElapsed-.24)/(shankuiSwordTime-.24));
       const returning=Math.max(0,(finishElapsed-.86)/.53);
       const travel=outbound*(1-returning);
-      this.purple.position.set(9+(mountainBoss.x-9)*travel,2.85+2.2*Math.sin(Math.PI*travel),
+      this.purple.position.set(6.9+(mountainBoss.x-6.9)*travel,2.85+2.2*Math.sin(Math.PI*travel),
         -2+(shankuiFrame.z+2)*travel);
       this.purple.rotation.z=1.42;
       this.art.draw(this.purple,"weapon:S10_01",0,2.75);

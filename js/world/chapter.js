@@ -1,5 +1,5 @@
 import { MangcangBattle } from "./MangcangBattle.js";
-import { MangcangScene } from "./MangcangScene.js";
+import { MangcangScene } from "./MangcangScene.js?v=20261213b";
 import { ChapterStore } from "./ChapterStore.js";
 import { RoomArrival } from "./RoomArrival.js";
 import {bindRoom} from "./ChapterRoom.js";
@@ -24,7 +24,7 @@ import {inventoryIcon} from "./InventoryArt.js";
 import {ChapterAudio} from "./ChapterAudio.js";
 import {counterHint} from "./Bestiary.js";
 import {furnaceSites} from "./RiverFurnaceDefense.js";
-import {ChapterAutoplay} from "./ChapterAutoplay.js";
+import {ChapterAutoplay,autoCombatAction,autoOptimizeGear} from "./ChapterAutoplay.js?v=20261213b";
 
 const el=id=>document.getElementById(id);
 const node=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
@@ -41,7 +41,7 @@ async function enter(){
   if(!response.ok)throw new Error("关卡卷宗读取失败");
   const config=extendCampaign(await response.json()),store=await ChapterStore.open();
   const game=new MangcangBattle(config,await store.read("room","completed"));
-  const autoplay=new ChapterAutoplay(!liveView && autoplayPreference());
+  const autoplay=new ChapterAutoplay(!liveView && autoplayPreference(),{fullAuto:!liveView && autoplayPreference()});
   const fold=el("stageFold"),tools=el("chapterTools"),quick=[...document.querySelectorAll("[data-quick]")];
   fold.onclick=()=>{
     tools.hidden=!tools.hidden;
@@ -52,6 +52,7 @@ async function enter(){
   if(!liveView)el("stageChoices").append(el("draft"));
   el("stageAuto").onclick=()=>{
     autoplay.enabled=!autoplay.enabled;
+    autoplay.fullAuto=autoplay.enabled;
     autoplay.reset();
     try{localStorage.setItem(autoplayKey,autoplay.enabled?"on":"off");}catch{}
     update();
@@ -141,7 +142,24 @@ async function enter(){
         return list;
       }));
       settled=true;
+      game.lastLootAt=performance.now();
       audio.play("loot-reward");
+      if(!liveView && autoplay.fullAuto){
+        const nextIdx=Math.min(999,Math.max(game.index+1,game.completed));
+        const nextTech=game.stages?.[nextIdx]?.foe?.tech||null;
+        let autoNotes=[];
+        const {p:optimized,applied}=await store.change(game.host,c=>{
+          const res=autoOptimizeGear(c,nextTech);
+          autoNotes=res.notes;
+          return res.changed;
+        });
+        game.profiles.set(game.host,optimized);
+        if(applied && autoNotes.length){
+          breakthroughHint="自动整备 · "+autoNotes.join("、");
+          breakthroughUntil=performance.now()+3500;
+          report(breakthroughHint);
+        }
+      }
     }catch{savingError=true;report("战利品尚未写入，可重试结算。");}
     finally{settling=false;update();}
   }
@@ -335,7 +353,8 @@ async function enter(){
     for(const btn of quick)btn.hidden=!fighting || (phase==="trial" && btn.dataset.quick!=="护法");
     const autoButton=el("stageAuto");
     autoButton.setAttribute("aria-pressed",String(autoplay.enabled));
-    autoButton.textContent=!autoplay.enabled?"手动推进":autoplay.remaining>0?"自动 "+Math.ceil(autoplay.remaining)+"秒":"自动推进";
+    const autoLabel=autoplay.fullAuto?"全自动":"自动推进";
+    autoButton.textContent=!autoplay.enabled?"手动推进":autoplay.remaining>0?autoLabel+" "+Math.ceil(autoplay.remaining)+"秒":autoLabel;
     showFloor();
     for(const btn of document.querySelectorAll("[data-action]"))btn.disabled=phase!=="fight" && !(phase==="trial" && btn.dataset.action==="护法");
     room.show();
@@ -466,7 +485,7 @@ async function enter(){
     try{game.profiles.set(key,await store.player(key,name));character();}
     catch{report("道友存档读取失败");}
   };
-  let last=performance.now(),hudAt=0;
+  let last=performance.now(),hudAt=0,autoCmdAt=0;
   function frame(now){
     const dt=Math.min(.08,(now-last)/1000);last=now;
     entries.tick();
@@ -478,10 +497,36 @@ async function enter(){
       if(before==="fight" && game.phase==="won")void settle();
       if(!settling && tools.hidden && (!liveView && autoplay.enabled)){
         const phase=game.phase;
+        if(autoplay.fullAuto && (phase==="fight" || phase==="trial") && now>=autoCmdAt){
+          if(phase==="fight" && game.hp<=45 && (game.leader.bag.pill||0)>0 && !busy){
+            busy=true;
+            store.change(game.host,consumePill).then(({p,applied})=>{
+              game.profiles.set(game.host,p);
+              if(applied){game.hp=Math.min(100,game.hp+20);report("自动服用回元散 · 气血 +20");}
+            }).catch(()=>{}).finally(()=>{busy=false;});
+            autoCmdAt=now+600;
+          }else{
+            const action=autoCombatAction(game,combatCue(game));
+            if(action){
+              game.command(game.host,action);
+              autoCmdAt=now+220;
+            }
+          }
+        }
         const missing=phase==="ready" && requirement(game.leader,game.rules);
-        if(autoplay.step({phase,index:game.index,missing,settled},dt)){
+        const trial=phase==="ready" && missing?trialFor(game.leader,game.rules):null;
+        const canTrial=Boolean(trial && (!trial.item || (game.leader.bag[trial.item]||0)>=trial.cost));
+        const canPractice=Boolean(phase==="ready" && missing && !canTrial && game.index>0);
+        if(autoplay.step({phase,index:game.index,missing,settled,canTrial,canPractice},dt)){
           if(phase==="won" && game.choices.length)game.choose(game.choices[0]);
-          advance();
+          const frontierIdx=Math.min(999,game.completed);
+          if(phase==="ready" && canPractice){
+            travel(game.index-1);
+          }else if(autoplay.fullAuto && phase==="won" && game.index<frontierIdx){
+            travel(frontierIdx);
+          }else{
+            advance();
+          }
         }
       }
     }

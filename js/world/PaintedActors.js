@@ -76,7 +76,7 @@ export class PaintedActors {
     }
 
     if (!sprite) {
-      group.userData.modelParts = group.children.filter(child => !child.isSprite && !child.isLight && child.visible);
+      group.userData.modelParts = group.children.filter(child => !child.isSprite && !child.isLight && !child.userData?.keepVisible && child.visible);
       sprite = new T.Sprite(new T.SpriteMaterial({transparent:true, depthWrite:false, alphaTest:.025}));
       sprite.center.set(.5,key.startsWith("weapon:")?.5:.055);
       sprite.position.y = .04;
@@ -103,8 +103,10 @@ export class PaintedActors {
     const shadow=group.userData.artShadow;
     if(shadow){
       shadow.visible=true;
+      const elevation=Math.max(0,group.position.y);
+      const shrink=Math.max(.52,1-elevation*.11);
       shadow.position.y=(.05-group.position.y)/group.scale.y;
-      shadow.scale.set(width*.89,width*.53,1);
+      shadow.scale.set(width*.92*shrink,width*.56*shrink,1);
     }
   }
 }
