@@ -1,10 +1,12 @@
 import {foeFor,counterHint} from "./Bestiary.js";
 import {encounters} from "./Lineage.js";
-import {furnaceFloor} from "./RiverFurnaceDefense.js";
+import {furnaceFloor,furnacePracticeFloor} from "./RiverFurnaceDefense.js";
 import {wardTrialFloor} from "./RiverWardTrial.js";
 import {coldDrakeFloor} from "./ColdDrake.js";
 import {riverApproach,riverBeat} from "./RiverApproach.js";
 import {riverEscortFloor} from "./RiverEscort.js";
+import {seamBreakFloor} from "./RiverSeamBreak.js";
+import {swarmFloor,greenPatriarchFloor} from "./BaimanSwarm.js";
 // Milestones retain the realm / level anchors from worksheet 02 of the balance book.
 export const realms=["炼气","筑基","结丹","元婴","化神","炼虚","合体","大乘"];
 export const gates=[1,26,100,225,400,501,701,801];
@@ -61,16 +63,21 @@ export function extendCampaign(config){
   const lands=["莽苍山","慈云寺","岷江水眼","百蛮山","东海","幻波池","紫云宫","北海龙渊"];
   for(let s=4;s<=1000;s++){
     const r=floorRules(s);
-    const foe=foeFor(r),furnaceDefense=s===furnaceFloor,wardTrial=s===wardTrialFloor,coldDrake=s===coldDrakeFloor;
-    const river=riverApproach(s),beat=riverBeat(s),riverEscort=s===riverEscortFloor;
+    const foe=foeFor(r),furnaceDefense=s===furnaceFloor,furnacePractice=s===furnacePracticeFloor,wardTrial=s===wardTrialFloor,coldDrake=s===coldDrakeFloor;
+    const river=riverApproach(s),beat=riverBeat(s),riverEscort=s===riverEscortFloor,seamBreak=s===seamBreakFloor;
+    const baimanSwarm=s===swarmFloor,greenPatriarch=s===greenPatriarchFloor;
     const name=furnaceDefense?"岷江水眼 · 三炉接力":wardTrial?"岷江水眼 · 江心试障":
       encounters[s]||(river?"岷江水眼":lands[r.realm])+"·"+(beat?.name||foe.name);
     const objective=furnaceDefense?"护住至少两炉并击退水眼青鳞怪。告警时发「护法」。":
+      furnacePractice?"左炉试火告警时发「护法」护炉，清敌后准备第94关三炉接力。":
       wardTrial?"水怪入圈时发「护法」点亮试障，随后清敌。正式法宝在第100关领取。":
       riverEscort?"护青牛越过石隙安全线并清完追兵。虫身停步告警时发「护法」。":
+      seamBreak?"炉缝起霜时以地阴火术配「集火」截断续炼，清敌救出青牛。":
       coldDrake?"装备地阴火术，冰雾预警时发「集火」破招。寒光锁住螭影后，再发「集火」收尾。":
+      baimanSwarm?"装备化血金刀，蛊群合围时发「护法」震散蛊云。极乐分光锁蛊后，再发「集火」破蛊收尾。":
+      greenPatriarch?"装备随心现化，母蛊收群时发「集火」分光断蛊。母蛊失势后，再发「集火」收伏玄阴聚兽幡。":
       foe.implement+" · "+foe.attack+"："+foe.consequence+"。"+counterHint(foe)+"可截断本招。";
-    config.stages.push({foe,name,objective,furnaceDefense,wardTrial,coldDrake,river,beat,riverEscort,
+    config.stages.push({foe,name,objective,furnaceDefense,furnacePractice,wardTrial,coldDrake,river,beat,riverEscort,seamBreak,baimanSwarm,greenPatriarch,
       eliteCaptain:r.elite && (!!encounters[s] || river),health:r.hp,
       foes:r.boss?1:r.elite?3:5+Math.floor(r.realm/3),spawnInterval:2.3,reward:r.sand});
   }

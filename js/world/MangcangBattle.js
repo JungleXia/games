@@ -11,6 +11,8 @@ import {giftAid} from "./GiftEvents.js";
 import {RiverFurnaceDefense} from "./RiverFurnaceDefense.js";
 import {RiverWardTrial,trialWard} from "./RiverWardTrial.js";
 import {RiverEscort} from "./RiverEscort.js";
+import {RiverSeamBreak,seamSite} from "./RiverSeamBreak.js";
+import {baimanFeedbackSeconds,baimanGatherSeconds,baimanFinishInfo} from "./BaimanSwarm.js";
 import {breathFeedbackSeconds,coldLightGatherSeconds} from "./ColdDrake.js";
 
 export function completedCount(value, total) {
@@ -41,10 +43,13 @@ export class MangcangBattle {
   get furnaceCast(){return this.liveCast?.move.furnace!==undefined?this.liveCast:null;}
   get wardCast(){return this.liveCast?.move.wardTrial?this.liveCast:null;}
   get escortCast(){return this.liveCast?.move.escort?this.liveCast:null;}
-  get roomGuardCast(){return this.furnaceCast||this.wardCast||this.escortCast;}
+  get seamCast(){return this.liveCast?.move.seamBreak?this.liveCast:null;}
+  get roomGuardCast(){return this.furnaceCast||this.wardCast||this.escortCast||this.seamCast;}
   get riverStage(){return this.stage.river===true;}
   get sceneRegion(){return this.riverStage?2:this.rules.realm;}
   get coldFinishReady(){return this.coldDrake?.readyAt!=null && this.time>=this.coldDrake.readyAt;}
+  get baimanEncounter(){return Boolean(this.baimanSwarm || this.greenPatriarch);}
+  get baimanFinishReady(){return this.baimanEncounter && this.baimanLockAt!==null && this.time>=this.baimanLockAt;}
   get coldBreathCast(){return this.coldDrake && this.phase==="fight"?this.liveCast:null;}
   get attackCaster(){return this.stage.eliteCaptain?this.foes.find(f=>f.captain):this.foes[0];}
   stacks(id){return this.boons.filter(b=>b===id).length;}
@@ -61,10 +66,15 @@ export class MangcangBattle {
     this.lockedRoster=null;
     this.attemptId=null;
     this.index = index;
-    this.furnaces=this.stage.furnaceDefense?new RiverFurnaceDefense():null;
+    this.furnaces=this.stage.furnaceDefense?new RiverFurnaceDefense():
+      this.stage.furnacePractice?new RiverFurnaceDefense({practice:true}):null;
     this.wardTrial=this.stage.wardTrial?new RiverWardTrial():null;
     this.escort=this.stage.riverEscort?new RiverEscort():null;
+    this.seamBreak=this.stage.seamBreak?new RiverSeamBreak():null;
     this.coldDrake=this.stage.coldDrake?{readyAt:null}:null;
+    this.baimanSwarm=Boolean(this.stage.baimanSwarm);
+    this.greenPatriarch=Boolean(this.stage.greenPatriarch);
+    this.baimanLockAt=null;
     this.phase = "ready";
     this.hp = 100;
     this.spawned = 0;
@@ -107,6 +117,10 @@ export class MangcangBattle {
       if(this.furnaces){
         this.furnaces.start(this.liveTiming);
         this.nextSlam=this.furnaces.enemyImpactAt();
+      }
+      if(this.seamBreak){
+        this.seamBreak.start(this.liveTiming);
+        this.nextSlam=this.seamBreak.enemyImpactAt();
       }
       this.shield=this.stacks("玉壁")*24;this.phase="fight";
     }
@@ -274,12 +288,51 @@ export class MangcangBattle {
     for(const order of closed.orders){
       this.creditCastOrder(order);
     }
-    furnaces.settle(this.time,closed.orders.length>0);
+    const guarded=closed.orders.length>0;
+    const damage=furnaces.practice && !guarded?this.hurt(this.rules.hit):0;
+    furnaces.settle(this.time,guarded,damage);
+    if(this.phase==="failed"){
+      this.notice="左炉余波冲垮防线 · 可原关重试";
+      return;
+    }
     if(furnaces.failed){
       this.phase="failed";
       this.boons=[];
       this.notice=furnaces.last.text+" · 两炉已灭，可原关重试";
     }
+  }
+
+  stepSeamBreak(){
+    const seam=this.seamBreak;
+    let cast=this.seamCast;
+    if(!cast){
+      const next=seam.open(this.time);
+      if(!next)return;
+      cast=this.liveWindow(next.move,next.impact,enemyWindupMs,null,next.timing);
+      this.liveCast=cast;
+    }
+    const closed=cast.seal(milliseconds(this.time));
+    if(!closed)return;
+    this.liveCast=null;
+    const [winner,...assists]=closed.orders;
+    if(winner){
+      for(const order of closed.orders)this.creditCastOrder(order);
+      this.counterImpact(seamSite,.99);
+      const helps=assists.length===1?" · "+assists[0].name+"协破":
+        assists.length>1?" · "+assists.length+" 人协破":"";
+      seam.settle(this.time,true,winner.name);
+      this.castNotice=seam.last.text+helps;
+      this.castUntil=this.time+1.8;
+    }else{
+      const damage=this.hurt(this.rules.hit);
+      seam.settle(this.time,false,"",damage);
+      if(this.phase==="failed"){
+        this.notice="炉缝寒气冲垮防线 · 可原关重试";
+        return;
+      }
+    }
+    const windup=(this.liveTiming?.preview||0)+enemyWindupMs;
+    this.nextSlam=Math.max(this.nextSlam,(milliseconds(this.time)+windup+1)/1000);
   }
 
   openTrialCast(){
@@ -344,12 +397,21 @@ export class MangcangBattle {
     this.coldDrake.readyAt=this.time+coldLightGatherSeconds;
   }
 
+  gatherBaimanLock(){
+    if(!this.baimanEncounter || this.baimanLockAt!==null || this.liveCast || this.warning>0)return;
+    if(this.enemyImpact && this.time-this.enemyImpact.at<baimanFeedbackSeconds)return;
+    this.cast=null;
+    this.focusUntil=0;
+    this.baimanLockAt=this.time+baimanGatherSeconds;
+  }
+
   beginFinisher(){
     this.lockRoster();
     this.finisher=this.time+1.6;
     this.warning=0;
     this.notice=this.index===2?"山魈回身，英琼从侧后祭出紫郢！":
       this.coldDrake?"寒光锁住螭影，众剑合击！":
+      this.baimanEncounter?baimanFinishInfo(this).finisherNotice:
       this.index===824?"紫青双剑收势，试剑功成。":"众剑合击，"+this.stage.name+"败阵！";
   }
 
@@ -434,6 +496,12 @@ export class MangcangBattle {
         if(active)active.contributions++;
         this.beginFinisher();
         return name+"集火收尾 · 众剑合击";
+      }
+      if(this.baimanEncounter && this.attackCaster?.hp<=18){
+        if(!this.baimanFinishReady)return "等待分光收拢，再发「集火」收尾";
+        if(active)active.contributions++;
+        this.beginFinisher();
+        return name+baimanFinishInfo(this).prompt+" · 众剑合击";
       }
       if (this.time < this.focusAt) return "集火尚在调息"+missing;
       this.focusAt = this.time + 3;
@@ -523,12 +591,20 @@ export class MangcangBattle {
     this.foes=this.foes.filter(f=>f.hp>0);
     const caster=this.attackCaster;
     const coldStaggered=this.coldDrake && caster?.hp<=18;
+    const baimanStaggered=this.baimanEncounter && caster?.hp<=18;
     if(coldStaggered && !this.liveCast && !this.warning){
       this.gatherColdLight();
       return;
     }
+    if(baimanStaggered && !this.liveCast && !this.warning){
+      this.gatherBaimanLock();
+      return;
+    }
     if(this.escort && !this.escort.crossed){
       this.stepEscort();
+      if(this.phase==="failed")return;
+    }else if(this.seamBreak && !this.seamBreak.done){
+      this.stepSeamBreak();
       if(this.phase==="failed")return;
     }else if(this.furnaces && !this.furnaces.passed){
       this.stepFurnaces();
@@ -558,6 +634,10 @@ export class MangcangBattle {
     }
     if(coldStaggered){
       this.gatherColdLight();
+      return;
+    }
+    if(baimanStaggered){
+      this.gatherBaimanLock();
       return;
     }
     if (this.time>=this.nextStrike && this.foes.length) {
@@ -615,6 +695,7 @@ export class MangcangBattle {
       }
       if (target.boss && target.hp<=18) {
         if(this.coldDrake)this.gatherColdLight();
+        else if(this.baimanEncounter)this.gatherBaimanLock();
         else if(focus){
           if(this.liveCast)this.pendingFinisher=true;
           else this.beginFinisher();
@@ -624,7 +705,7 @@ export class MangcangBattle {
     }
     if(!this.rules.boss && this.spawned===this.stage.foes && !this.foes.length &&
        (!this.furnaces || this.furnaces.passed) && (!this.escort || this.escort.crossed) &&
-       (this.index!==1 || this.crossing>=1)){
+       (!this.seamBreak || this.seamBreak.done) && (this.index!==1 || this.crossing>=1)){
       if(this.wardCast)this.liveCast=null;
       if(!this.liveCast){
         this.wardTrial?.clear(this.time);

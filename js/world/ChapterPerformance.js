@@ -3,6 +3,7 @@ import {shankuiLanding,shankuiLandingZ} from "./ShankuiPerformance.js";
 import {ciyunMark} from "./CiyunMasters.js";
 import {milliseconds} from "./LiveCast.js";
 import {riverWave} from "./RiverApproach.js";
+import {baimanFinishInfo} from "./BaimanSwarm.js";
 
 const clamp=x=>Math.max(0,Math.min(1,x));
 const joint=(parent,x,y,z)=>{
@@ -14,9 +15,9 @@ export function combatCue(game){
   const timing=game.liveCast?.view(milliseconds(game.time));
   if(timing){
     const {id,move}=game.liveCast;
-    const breath=!!game.coldBreathCast,escort=move.escort===true;
-    const cueMark=escort?"escort":breath?"ice":riverWave(game,move)?"wave":mark;
-    return {castId:id,action:move.action,move:move.attack,mark:cueMark,breath,escort,
+    const breath=!!game.coldBreathCast,escort=move.escort===true,seam=move.seamBreak===true;
+    const cueMark=escort?"escort":(breath||seam)?"ice":riverWave(game,move)?"wave":mark;
+    return {castId:id,action:move.action,move:move.attack,mark:cueMark,breath,escort,seam,
       furnace:move.furnace,wardTrial:move.wardTrial,...timing};
   }
   if(game.phase==="trial"){
@@ -26,6 +27,14 @@ export function combatCue(game){
   if(game.coldDrake){
     if(game.warning>0)return {action:"集火",move:game.stage.foe.attack,progress:clamp(1-game.warning/1.6),mark:"ice",breath:true};
     if(game.coldFinishReady)return {action:"集火",move:"寒光锁住螭影",progress:1,mark:"cold-finish",finisher:true};
+    return null;
+  }
+  if(game.baimanEncounter){
+    if(game.warning>0)return {action:game.stage.foe.action,move:game.stage.foe.attack,progress:clamp(1-game.warning/1.6),mark:"baiman"};
+    if(game.baimanFinishReady){
+      const info=baimanFinishInfo(game);
+      return {action:"集火",move:info.move,progress:1,mark:"cold-finish",finisher:true,prompt:info.prompt};
+    }
     return null;
   }
   const boss=game.foes.find(f=>f.boss);

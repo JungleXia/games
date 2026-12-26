@@ -29,8 +29,9 @@ export class RiverFurnaceArts {
     const cast=game.furnaceCast,active=cast?.view(milliseconds(game.time));
     for(const [index,art] of this.sites.entries()){
       const {root,body,ring,plate}=art;
-      root.visible=visible;
-      if(!visible)continue;
+      const activeSite=visible && index<objective.sites.length;
+      root.visible=activeSite;
+      if(!activeSite)continue;
       const warning=!!active && cast.move.furnace===index;
       const result=objective.results[index],saved=result==="protected",lost=result==="quenched";
       const age=objective.last?.index===index?game.time-objective.last.at:Infinity;

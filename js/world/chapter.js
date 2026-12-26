@@ -16,6 +16,7 @@ import {fieldSupply,useSupply,fieldEffect} from "./ChapterSupplies.js";
 
 import {combatCue} from "./ChapterPerformance.js";
 import {coldBreathFeedback} from "./ColdDrake.js";
+import {baimanFeedback,baimanFinishInfo} from "./BaimanSwarm.js";
 import {riverWaveFeedback} from "./RiverApproach.js";
 import {shankuiLanding} from "./ShankuiPerformance.js";
 import {stoneSnakeFeedback} from "./ForestPerformance.js";
@@ -146,7 +147,8 @@ async function enter(){
       audio.play("loot-reward");
       if(!liveView && autoplay.fullAuto){
         const nextIdx=Math.min(999,Math.max(game.index+1,game.completed));
-        const nextTech=game.stages?.[nextIdx]?.foe?.tech||null;
+        const nextStage=game.stages?.[nextIdx];
+        const nextTech=nextStage?.seamBreak?"JF_01":nextStage?.foe?.tech||null;
         let autoNotes=[];
         const {p:optimized,applied}=await store.change(game.host,c=>{
           const res=autoOptimizeGear(c,nextTech);
@@ -174,8 +176,11 @@ async function enter(){
     if(!furnaceHud.hidden){
       const labels={waiting:"待命",warning:"告警",protected:"护住",quenched:"熄灭"};
       for(const [index,pill] of Array.from(furnaceHud.children).entries()){
+        const visible=index<furnaces.sites.length;
+        pill.hidden=!visible;
+        if(!visible)continue;
         const state=cue?.furnace===index?"warning":furnaces.results[index];
-        const label=furnaceSites[index].name+" · "+labels[state];
+        const label=furnaces.sites[index].name+" · "+labels[state];
         pill.dataset.state=state;
         if(pill.textContent!==label)pill.textContent=label;
       }
@@ -202,20 +207,20 @@ async function enter(){
     const templeRoute=ciyunMark(game.index)?routes[game.stage.foe.tech]:null;
     const templeManual=templeRoute && game.leader.bag[game.stage.foe.tech];
     const templeEquipped=templeManual && game.leader.equipped.manual===game.stage.foe.tech;
-    const coldSeal=game.coldDrake || game.index===24?
+    const coldSeal=game.coldDrake || game.seamBreak || game.index===24?
       (game.leader.bag.JF_01?(game.leader.equipped.seal==="JF_01"?"地阴火术":"需装地阴火术"):"第5关学地阴火术"):"";
-    const breathResult=coldBreathFeedback(game),waveResult=riverWaveFeedback(game);
+    const breathResult=coldBreathFeedback(game),waveResult=riverWaveFeedback(game),baimanResult=baimanFeedback(game);
     if(cue){
       banner.dataset.action=cue.action;
       banner.dataset.mark=cue.mark||"";
       banner.dataset.phase=cue.phase||"";
       banner.dataset.castId=cue.castId||"";
-      const seal=phase==="fight" && (cue.breath || game.index===24 && (game.warning>0||cue.phase))?coldSeal:"";
+      const seal=phase==="fight" && (cue.breath || cue.seam || game.index===24 && (game.warning>0||cue.phase))?coldSeal:"";
       const manual=cue.mark && templeRoute?(templeEquipped?templeRoute.name:templeManual?"需装"+templeRoute.name:"第"+templeRoute.floor+"关学"+templeRoute.name):
         cue.mark==="wave"?(game.leader.equipped.manual==="manual1"?"驭剑千里":game.leader.bag.manual1?"需装驭剑千里":"第50关学驭剑千里"):"";
       const timing=cue.phase?(Math.ceil(cue.remaining/100)/10).toFixed(1)+"秒":"";
       const call="发「"+cue.action+"」";
-      const prompt=cue.finisher?"集火收尾":cue.escort?call:
+      const prompt=cue.finisher?(cue.prompt||"集火收尾"):cue.escort?call:
         cue.phase==="grace"?"等待裁决":cue.phase==="preview"?"准备「"+cue.action+"」":call;
       const supplement=cue.phase==="grace"?(cue.escort?"宽限":"仍可"+call):seal||manual;
       banner.querySelector("small").textContent=[cue.move,supplement,timing].filter(Boolean).join(" · ");
@@ -231,14 +236,14 @@ async function enter(){
     const boss=game.foes.find(f=>f.boss);
     let status=game.notice;
     if(phase==="fight" && !game.finisher){
-      const encounter=breathResult||waveResult||stoneSnakeFeedback(game)||ciyunFeedback(game);
+      const encounter=breathResult||baimanResult||waveResult||stoneSnakeFeedback(game)||ciyunFeedback(game);
       if(cue?.phase){
         const windowText=cue.phase==="preview"?"预告已开，可提交":
           cue.phase==="grace"?(cue.escort?"宽限内仍可提交":"宽限倒计时，暂缓结算"):"招式起手，可提交";
         const answer=cue.escort?" · 发「护法」护住青牛":cue.wardTrial?" · 发「护法」点亮寒光":
           cue.furnace!==undefined?" · 发「护法」护炉":game.stage.foe?" · "+counterHint(game.stage.foe):"";
         status=cue.move+" · "+windowText+answer;
-      }else if(cue?.finisher)status="寒光锁住螭影 · 发「集火」收尾";
+      }else if(cue?.finisher)status=game.baimanEncounter?baimanFinishInfo(game).readyNotice:"寒光锁住螭影 · 发「集火」收尾";
       else if(game.warning>0 && game.stage.foe)status=game.stage.foe.attack+" · "+game.warning.toFixed(1)+"秒 · "+counterHint(game.stage.foe);
       else if(game.warning>0)status="危险 · "+game.warning.toFixed(1)+" 秒后"+(game.index===1?"追兽扑向猩猿":game.index===2?"山魈回扑":"妖魔扑阵")+"，可用护法";
       else if(encounter)status=encounter;
@@ -255,7 +260,9 @@ async function enter(){
         cue || game.warning>0?status:""].filter(Boolean).join(" · ");
     }
     if(furnaces && phase==="fight"){
-      const progress="护住 "+furnaces.protected+" / 3 炉 · 退敌 "+(game.spawned-game.foes.length)+" / "+game.stage.foes;
+      const progress=furnaces.practice
+        ? (furnaces.protected?"左炉试火已护住":"左炉试火 · "+(furnaces.current?"已裁决":"待告警"))+" · 退敌 "+(game.spawned-game.foes.length)+" / "+game.stage.foes
+        : "护住 "+furnaces.protected+" / 3 炉 · 退敌 "+(game.spawned-game.foes.length)+" / "+game.stage.foes;
       const latest=furnaces.last && game.time-furnaces.last.at<1.5?furnaces.last.text:"";
       status=[progress,latest,cue||game.warning>0?status:""].filter(Boolean).join(" · ");
     }
@@ -295,7 +302,7 @@ async function enter(){
     }
     if(furnaces){
       if(phase==="failed")caption=game.notice;
-      else if(phase==="won" && settled)caption="守住 "+furnaces.protected+" / 3 炉 · 战利品已入袋";
+      else if(phase==="won" && settled)caption=furnaces.practice?(furnaces.protected?"左炉试火已稳 · 备战第94关三炉接力":"清敌通过 · 第94关需至少护住两炉"):"守住 "+furnaces.protected+" / 3 炉 · 战利品已入袋";
       else if(phase==="fight" && !cue && furnaces.last && game.time-furnaces.last.at<1.2)caption=furnaces.last.text;
     }
     if(game.coldDrake){
@@ -303,6 +310,15 @@ async function enter(){
       else if(phase==="fight" && !cue && breathResult)caption=breathResult;
       else if(phase==="failed")caption=game.notice;
       else if(phase==="won" && settled)caption="百毒寒光障已入袋 · 查阅战利品";
+    }
+    if(game.baimanEncounter){
+      if(phase==="fight" && !cue && baimanResult)caption=baimanResult;
+      else if(phase==="failed")caption=game.notice;
+      else if(phase==="won" && settled){
+        caption=game.baimanSwarm
+          ? "极乐童子授「随心现化」 · 第 250 关可破绿袍母蛊收群"
+          : "绿袍败退 · 习得「二心神功」，收伏「玄阴聚兽幡」";
+      }
     }
     if(ward && phase==="failed")caption=game.notice;
     if(ward && phase==="won" && settled)caption=ward.demo?"水影示范 · 正式法宝第100关领取":"战利品已入袋 · 第100关炼成寒光障";
@@ -315,6 +331,13 @@ async function enter(){
       if(phase==="ready" && !missing)caption="预警时发「护法」。护青牛越过安全线，并清除追兵。";
       else if(phase==="fight" && !cue && escortResult)caption=escortResult;
       else if(phase==="failed")caption="防线失守 · "+(liveView?"在弹幕控台":"点")+"「重新整队」";
+    }
+    if(game.seamBreak){
+      const seam=game.seamBreak;
+      if(phase==="ready" && !missing)caption=coldSeal==="地阴火术"?"地阴火术已装备 · 炉缝起霜时发「集火」截炼":"炉缝续炼需装地阴火术 · "+coldSeal;
+      else if(phase==="fight" && !cue && seam.last && game.time-seam.last.at<1.6)caption=seam.last.text;
+      else if(phase==="won" && settled)caption=seam.broken?"截炼功成，荆棘掀盖救出青牛并带走炉纹拓片":"清敌破围，荆棘掀盖救出青牛并带走炉纹拓片";
+      else if(phase==="failed")caption=game.notice;
     }
     if(phase==="ready" && performance.now()<breakthroughUntil)caption=breakthroughHint;
     if(!liveView){
