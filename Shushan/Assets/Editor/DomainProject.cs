@@ -23,12 +23,18 @@ public static class DomainProject
     static void Prepare()
     {
         if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets","FirstDomain");
+        string rendererPath = Folder + "/JadeRenderer.asset";
+        var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+        if (rendererData == null)
+        {
+            rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
+            AssetDatabase.CreateAsset(rendererData, rendererPath);
+        }
         string pipelinePath = Folder + "/JadePipeline.asset";
         var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
         if (pipeline == null)
         {
-            pipeline = UniversalRenderPipelineAsset.Create();
-            pipeline.LoadBuiltinRendererData();
+            pipeline = UniversalRenderPipelineAsset.Create(rendererData);
             AssetDatabase.CreateAsset(pipeline,pipelinePath);
         }
         GraphicsSettings.defaultRenderPipeline = pipeline;
