@@ -17,6 +17,7 @@ import {RiverSeamArts} from "./RiverSeamArts.js";
 import {BaimanSwarmArts} from "./BaimanSwarmArts.js";
 import {EastSeaVoyageArts} from "./EastSeaVoyageArts.js";
 import {NorthSeaFinaleArts} from "./NorthSeaFinaleArts.js";
+import {IllusionPalaceArts} from "./IllusionPalaceArts.js";
 import {createCameraState, stepCameraRig} from "./CameraRig.js";
 import {DioramaStage} from "./DioramaStage.js";
 import {SwordVfx, computeSwordArc} from "./SwordVfx.js?v=20261213b";
@@ -95,6 +96,7 @@ export class MangcangScene {
     this.baimanArts=null;
     this.eastSeaArts=null;
     this.northSeaArts=null;
+    this.palaceArts=null;
     this.valleyProps=[
       {position:[-10,0,-9],pose:0,width:9.4},
       {position:[11,0,-12],pose:0,width:11},
@@ -558,6 +560,8 @@ export class MangcangScene {
     this.eastSeaArts?.draw(this,game);
     if(game.northSeaKind)this.northSeaArts??=new NorthSeaFinaleArts(this);
     this.northSeaArts?.draw(this,game);
+    if(game.palaceKind)this.palaceArts??=new IllusionPalaceArts(this);
+    this.palaceArts?.draw(this,game);
     this.ciyunArts.draw(templeFrame,ciyunMark(game.index)?this.enemies.get(game.attackCaster?.id):null);
     const now=performance.now();
     const names=[game.host,...game.members.keys()];

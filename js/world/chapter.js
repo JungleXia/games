@@ -19,6 +19,7 @@ import {coldBreathFeedback} from "./ColdDrake.js";
 import {baimanFeedback,baimanFinishInfo} from "./BaimanSwarm.js";
 import {eastSeaFeedback,eastSeaFinishInfo} from "./EastSeaVoyage.js";
 import {northSeaFeedback,northSeaFinishInfo} from "./NorthSeaFinale.js";
+import {palaceFeedback,palaceFinishInfo} from "./IllusionPalace.js";
 import {riverWaveFeedback} from "./RiverApproach.js";
 import {shankuiLanding} from "./ShankuiPerformance.js";
 import {stoneSnakeFeedback} from "./ForestPerformance.js";
@@ -211,7 +212,7 @@ async function enter(){
     const templeEquipped=templeManual && game.leader.equipped.manual===game.stage.foe.tech;
     const coldSeal=game.coldDrake || game.seamBreak || game.index===24?
       (game.leader.bag.JF_01?(game.leader.equipped.seal==="JF_01"?"地阴火术":"需装地阴火术"):"第5关学地阴火术"):"";
-    const breathResult=coldBreathFeedback(game),waveResult=riverWaveFeedback(game),baimanResult=baimanFeedback(game),eastSeaResult=eastSeaFeedback(game),northSeaResult=northSeaFeedback(game);
+    const breathResult=coldBreathFeedback(game),waveResult=riverWaveFeedback(game),baimanResult=baimanFeedback(game),eastSeaResult=eastSeaFeedback(game),northSeaResult=northSeaFeedback(game),palaceResult=palaceFeedback(game);
     if(cue){
       banner.dataset.action=cue.action;
       banner.dataset.mark=cue.mark||"";
@@ -238,14 +239,14 @@ async function enter(){
     const boss=game.foes.find(f=>f.boss);
     let status=game.notice;
     if(phase==="fight" && !game.finisher){
-      const encounter=breathResult||baimanResult||eastSeaResult||northSeaResult||waveResult||stoneSnakeFeedback(game)||ciyunFeedback(game);
+      const encounter=breathResult||baimanResult||eastSeaResult||palaceResult||northSeaResult||waveResult||stoneSnakeFeedback(game)||ciyunFeedback(game);
       if(cue?.phase){
         const windowText=cue.phase==="preview"?"预告已开，可提交":
           cue.phase==="grace"?(cue.escort?"宽限内仍可提交":"宽限倒计时，暂缓结算"):"招式起手，可提交";
         const answer=cue.escort?" · 发「护法」护住青牛":cue.wardTrial?" · 发「护法」点亮寒光":
           cue.furnace!==undefined?" · 发「护法」护炉":game.stage.foe?" · "+counterHint(game.stage.foe):"";
         status=cue.move+" · "+windowText+answer;
-      }else if(cue?.finisher)status=game.baimanEncounter?baimanFinishInfo(game).readyNotice:game.eastSeaKind?eastSeaFinishInfo(game).readyNotice:game.northSeaKind?northSeaFinishInfo(game).readyNotice:"寒光锁住螭影 · 发「集火」收尾";
+      }else if(cue?.finisher)status=game.baimanEncounter?baimanFinishInfo(game).readyNotice:game.eastSeaKind?eastSeaFinishInfo(game).readyNotice:game.palaceKind?palaceFinishInfo(game).readyNotice:game.northSeaKind?northSeaFinishInfo(game).readyNotice:"寒光锁住螭影 · 发「集火」收尾";
       else if(game.warning>0 && game.stage.foe)status=game.stage.foe.attack+" · "+game.warning.toFixed(1)+"秒 · "+counterHint(game.stage.foe);
       else if(game.warning>0)status="危险 · "+game.warning.toFixed(1)+" 秒后"+(game.index===1?"追兽扑向猩猿":game.index===2?"山魈回扑":"妖魔扑阵")+"，可用护法";
       else if(encounter)status=encounter;
@@ -331,6 +332,11 @@ async function enter(){
       if(phase==="fight" && !cue && northSeaResult)caption=northSeaResult;
       else if(phase==="failed")caption=game.notice;
       else if(phase==="won" && settled)caption=northSeaFinishInfo(game).wonCaption;
+    }
+    if(game.palaceKind){
+      if(phase==="fight" && !cue && palaceResult)caption=palaceResult;
+      else if(phase==="failed")caption=game.notice;
+      else if(phase==="won" && settled)caption=palaceFinishInfo(game).wonCaption;
     }
     if(ward && phase==="failed")caption=game.notice;
     if(ward && phase==="won" && settled)caption=ward.demo?"水影示范 · 正式法宝第100关领取":"战利品已入袋 · 第100关炼成寒光障";

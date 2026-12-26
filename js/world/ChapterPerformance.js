@@ -6,6 +6,7 @@ import {riverWave} from "./RiverApproach.js";
 import {baimanFinishInfo} from "./BaimanSwarm.js";
 import {eastSeaFinishInfo} from "./EastSeaVoyage.js";
 import {northSeaFinishInfo} from "./NorthSeaFinale.js";
+import {palaceFinishInfo} from "./IllusionPalace.js";
 
 const clamp=x=>Math.max(0,Math.min(1,x));
 const joint=(parent,x,y,z)=>{
@@ -51,6 +52,14 @@ export function combatCue(game){
     if(game.warning>0)return {action:game.stage.foe.action,move:game.stage.foe.attack,progress:clamp(1-game.warning/1.6),mark:"ice"};
     if(game.northSeaFinishReady){
       const info=northSeaFinishInfo(game);
+      return {action:"集火",move:info.move,progress:1,mark:"cold-finish",finisher:true,prompt:info.prompt};
+    }
+    return null;
+  }
+  if(game.palaceKind){
+    if(game.warning>0)return {action:game.stage.foe.action,move:game.stage.foe.attack,progress:clamp(1-game.warning/1.6),mark:"sword"};
+    if(game.palaceFinishReady){
+      const info=palaceFinishInfo(game);
       return {action:"集火",move:info.move,progress:1,mark:"cold-finish",finisher:true,prompt:info.prompt};
     }
     return null;

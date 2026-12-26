@@ -9,6 +9,7 @@ import {seamBreakFloor} from "./RiverSeamBreak.js";
 import {swarmFloor,greenPatriarchFloor} from "./BaimanSwarm.js";
 import {eastSeaKindFor} from "./EastSeaVoyage.js";
 import {northSeaKindFor} from "./NorthSeaFinale.js";
+import {palaceKindFor} from "./IllusionPalace.js";
 // Milestones retain the realm / level anchors from worksheet 02 of the balance book.
 export const realms=["炼气","筑基","结丹","元婴","化神","炼虚","合体","大乘"];
 export const gates=[1,26,100,225,400,501,701,801];
@@ -67,7 +68,7 @@ export function extendCampaign(config){
     const r=floorRules(s);
     const foe=foeFor(r),furnaceDefense=s===furnaceFloor,furnacePractice=s===furnacePracticeFloor,wardTrial=s===wardTrialFloor,coldDrake=s===coldDrakeFloor;
     const river=riverApproach(s),beat=riverBeat(s),riverEscort=s===riverEscortFloor,seamBreak=s===seamBreakFloor;
-    const baimanSwarm=s===swarmFloor,greenPatriarch=s===greenPatriarchFloor,eastSeaKind=eastSeaKindFor(s),northSeaKind=northSeaKindFor(s);
+    const baimanSwarm=s===swarmFloor,greenPatriarch=s===greenPatriarchFloor,eastSeaKind=eastSeaKindFor(s),northSeaKind=northSeaKindFor(s),palaceKind=palaceKindFor(s);
     const name=furnaceDefense?"岷江水眼 · 三炉接力":wardTrial?"岷江水眼 · 江心试障":
       encounters[s]||(river?"岷江水眼":lands[r.realm])+"·"+(beat?.name||foe.name);
     const objective=furnaceDefense?"护住至少两炉并击退水眼青鳞怪。告警时发「护法」。":
@@ -82,12 +83,16 @@ export function extendCampaign(config){
       eastSeaKind==="oar"?"装备驭剑千里，针雨截帆时发「护法」破招，夺取船件「大风橹」。":
       eastSeaKind==="sail"?"装备青城剑禁，缩甲藏息时发「集火」破甲，夺取船件「巽风帆」。":
       eastSeaKind==="rudder"?"装备二心神功，潮头赶浪时发「集火」定波，夺取船件「灵遁舵」。":
+      palaceKind==="fireGate"?"装备随心现化，火门夹击时发「护法」化焰。火门松动后发「集火」破门。":
+      palaceKind==="taiyin"?"装备雷网禁法，太阴落潮时发「集火」截潮。阵眼显现后发「集火」夺幡。":
+      palaceKind==="lotusLamp"?"装备斩仙煞禁，借光续命时发「集火」断光。五彩灯影归正后发「集火」护灯。":
+      palaceKind==="thunderSpirit"?"装备煅金诀，雷符锁剑时发「集火」碎符。雷阵瓦解后发「集火」揭取太古金符。":
       northSeaKind==="twinSwords"?"装备随心现化，双剑交错试阵时发「护法」接招。收势合璧时发「集火」功成。":
       northSeaKind==="iceDragon"?"装备都天雷罡图，冰锁鼎足时发「集火」破冰。鼎室裂开后发「集火」开鼎。":
       northSeaKind==="goldenShadow"?"装备阴煞火禁，金身回照时发「集火」破幢，开启十阶剑池。":
       northSeaKind==="finalDragon"?"装备离火真焰，北海劫潮时发「集火」截潮。逆鳞尽露时发「集火」斩尽终劫。":
       foe.implement+" · "+foe.attack+"："+foe.consequence+"。"+counterHint(foe)+"可截断本招。";
-    config.stages.push({foe,name,objective,furnaceDefense,furnacePractice,wardTrial,coldDrake,river,beat,riverEscort,seamBreak,baimanSwarm,greenPatriarch,eastSeaKind,northSeaKind,
+    config.stages.push({foe,name,objective,furnaceDefense,furnacePractice,wardTrial,coldDrake,river,beat,riverEscort,seamBreak,baimanSwarm,greenPatriarch,eastSeaKind,northSeaKind,palaceKind,
       eliteCaptain:r.elite && (!!encounters[s] || river),health:r.hp,
       foes:r.boss?1:r.elite?3:5+Math.floor(r.realm/3),spawnInterval:2.3,reward:r.sand});
   }
