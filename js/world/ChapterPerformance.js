@@ -4,6 +4,8 @@ import {ciyunMark} from "./CiyunMasters.js";
 import {milliseconds} from "./LiveCast.js";
 import {riverWave} from "./RiverApproach.js";
 import {baimanFinishInfo} from "./BaimanSwarm.js";
+import {eastSeaFinishInfo} from "./EastSeaVoyage.js";
+import {northSeaFinishInfo} from "./NorthSeaFinale.js";
 
 const clamp=x=>Math.max(0,Math.min(1,x));
 const joint=(parent,x,y,z)=>{
@@ -33,6 +35,22 @@ export function combatCue(game){
     if(game.warning>0)return {action:game.stage.foe.action,move:game.stage.foe.attack,progress:clamp(1-game.warning/1.6),mark:"baiman"};
     if(game.baimanFinishReady){
       const info=baimanFinishInfo(game);
+      return {action:"集火",move:info.move,progress:1,mark:"cold-finish",finisher:true,prompt:info.prompt};
+    }
+    return null;
+  }
+  if(game.eastSeaKind){
+    if(game.warning>0)return {action:game.stage.foe.action,move:game.stage.foe.attack,progress:clamp(1-game.warning/1.6),mark:"wave"};
+    if(game.eastSeaFinishReady){
+      const info=eastSeaFinishInfo(game);
+      return {action:"集火",move:info.move,progress:1,mark:"cold-finish",finisher:true,prompt:info.prompt};
+    }
+    return null;
+  }
+  if(game.northSeaKind){
+    if(game.warning>0)return {action:game.stage.foe.action,move:game.stage.foe.attack,progress:clamp(1-game.warning/1.6),mark:"ice"};
+    if(game.northSeaFinishReady){
+      const info=northSeaFinishInfo(game);
       return {action:"集火",move:info.move,progress:1,mark:"cold-finish",finisher:true,prompt:info.prompt};
     }
     return null;

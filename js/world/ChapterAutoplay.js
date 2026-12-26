@@ -1,5 +1,6 @@
 import { items, equip, forge } from "./SwordCultivator.js";
 import { library, temper } from "./SwordLibrary.js";
+import { useSupply } from "./ChapterSupplies.js";
 
 export class ChapterAutoplay {
   constructor(enabled, { fullAuto = false } = {}) {
@@ -97,6 +98,14 @@ export function autoOptimizeGear(profile, requiredTech = null) {
     changed = true;
     const sealId = profile.equipped.seal;
     notes.push("精炼" + (library[sealId]?.name || "禁法") + "+" + tempered);
+  }
+
+  // 三船件齐备时自动合装渡海飞船（永久 +2 护盾，上限 3 套）
+  let shipsBuilt = 0;
+  while (useSupply(profile, "oar")) shipsBuilt++;
+  if (shipsBuilt > 0) {
+    changed = true;
+    notes.push("合装飞船+" + shipsBuilt + "（" + profile.ships + "/3）");
   }
 
   return { changed, notes };

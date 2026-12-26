@@ -15,6 +15,8 @@ import {riverWave} from "./RiverApproach.js";
 import {RiverEscortArts} from "./RiverEscortArts.js";
 import {RiverSeamArts} from "./RiverSeamArts.js";
 import {BaimanSwarmArts} from "./BaimanSwarmArts.js";
+import {EastSeaVoyageArts} from "./EastSeaVoyageArts.js";
+import {NorthSeaFinaleArts} from "./NorthSeaFinaleArts.js";
 import {createCameraState, stepCameraRig} from "./CameraRig.js";
 import {DioramaStage} from "./DioramaStage.js";
 import {SwordVfx, computeSwordArc} from "./SwordVfx.js?v=20261213b";
@@ -91,6 +93,8 @@ export class MangcangScene {
     this.riverEscortArts=null;
     this.seamArts=null;
     this.baimanArts=null;
+    this.eastSeaArts=null;
+    this.northSeaArts=null;
     this.valleyProps=[
       {position:[-10,0,-9],pose:0,width:9.4},
       {position:[11,0,-12],pose:0,width:11},
@@ -550,6 +554,10 @@ export class MangcangScene {
     this.seamArts?.draw(this,game);
     if(game.baimanEncounter)this.baimanArts??=new BaimanSwarmArts(this);
     this.baimanArts?.draw(this,game);
+    if(game.eastSeaKind)this.eastSeaArts??=new EastSeaVoyageArts(this);
+    this.eastSeaArts?.draw(this,game);
+    if(game.northSeaKind)this.northSeaArts??=new NorthSeaFinaleArts(this);
+    this.northSeaArts?.draw(this,game);
     this.ciyunArts.draw(templeFrame,ciyunMark(game.index)?this.enemies.get(game.attackCaster?.id):null);
     const now=performance.now();
     const names=[game.host,...game.members.keys()];

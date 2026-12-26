@@ -13,6 +13,8 @@ import {RiverWardTrial,trialWard} from "./RiverWardTrial.js";
 import {RiverEscort} from "./RiverEscort.js";
 import {RiverSeamBreak,seamSite} from "./RiverSeamBreak.js";
 import {baimanFeedbackSeconds,baimanGatherSeconds,baimanFinishInfo} from "./BaimanSwarm.js";
+import {seaFeedbackSeconds,seaGatherSeconds,eastSeaFinishInfo} from "./EastSeaVoyage.js";
+import {finaleFeedbackSeconds,finaleGatherSeconds,northSeaFinishInfo} from "./NorthSeaFinale.js";
 import {breathFeedbackSeconds,coldLightGatherSeconds} from "./ColdDrake.js";
 
 export function completedCount(value, total) {
@@ -50,6 +52,8 @@ export class MangcangBattle {
   get coldFinishReady(){return this.coldDrake?.readyAt!=null && this.time>=this.coldDrake.readyAt;}
   get baimanEncounter(){return Boolean(this.baimanSwarm || this.greenPatriarch);}
   get baimanFinishReady(){return this.baimanEncounter && this.baimanLockAt!==null && this.time>=this.baimanLockAt;}
+  get eastSeaFinishReady(){return Boolean(this.eastSeaKind) && this.eastSeaLockAt!==null && this.time>=this.eastSeaLockAt;}
+  get northSeaFinishReady(){return Boolean(this.northSeaKind) && this.northSeaLockAt!==null && this.time>=this.northSeaLockAt;}
   get coldBreathCast(){return this.coldDrake && this.phase==="fight"?this.liveCast:null;}
   get attackCaster(){return this.stage.eliteCaptain?this.foes.find(f=>f.captain):this.foes[0];}
   stacks(id){return this.boons.filter(b=>b===id).length;}
@@ -75,6 +79,10 @@ export class MangcangBattle {
     this.baimanSwarm=Boolean(this.stage.baimanSwarm);
     this.greenPatriarch=Boolean(this.stage.greenPatriarch);
     this.baimanLockAt=null;
+    this.eastSeaKind=this.stage.eastSeaKind||null;
+    this.eastSeaLockAt=null;
+    this.northSeaKind=this.stage.northSeaKind||null;
+    this.northSeaLockAt=null;
     this.phase = "ready";
     this.hp = 100;
     this.spawned = 0;
@@ -405,6 +413,22 @@ export class MangcangBattle {
     this.baimanLockAt=this.time+baimanGatherSeconds;
   }
 
+  gatherEastSeaLock(){
+    if(!this.eastSeaKind || this.eastSeaLockAt!==null || this.liveCast || this.warning>0)return;
+    if(this.enemyImpact && this.time-this.enemyImpact.at<seaFeedbackSeconds)return;
+    this.cast=null;
+    this.focusUntil=0;
+    this.eastSeaLockAt=this.time+seaGatherSeconds;
+  }
+
+  gatherNorthSeaLock(){
+    if(!this.northSeaKind || this.northSeaLockAt!==null || this.liveCast || this.warning>0)return;
+    if(this.enemyImpact && this.time-this.enemyImpact.at<finaleFeedbackSeconds)return;
+    this.cast=null;
+    this.focusUntil=0;
+    this.northSeaLockAt=this.time+finaleGatherSeconds;
+  }
+
   beginFinisher(){
     this.lockRoster();
     this.finisher=this.time+1.6;
@@ -412,6 +436,8 @@ export class MangcangBattle {
     this.notice=this.index===2?"山魈回身，英琼从侧后祭出紫郢！":
       this.coldDrake?"寒光锁住螭影，众剑合击！":
       this.baimanEncounter?baimanFinishInfo(this).finisherNotice:
+      this.eastSeaKind?eastSeaFinishInfo(this).finisherNotice:
+      this.northSeaKind?northSeaFinishInfo(this).finisherNotice:
       this.index===824?"紫青双剑收势，试剑功成。":"众剑合击，"+this.stage.name+"败阵！";
   }
 
@@ -503,6 +529,18 @@ export class MangcangBattle {
         this.beginFinisher();
         return name+baimanFinishInfo(this).prompt+" · 众剑合击";
       }
+      if(this.eastSeaKind && this.attackCaster?.hp<=18){
+        if(!this.eastSeaFinishReady)return "等待镇海锁潮，再发「集火」收尾";
+        if(active)active.contributions++;
+        this.beginFinisher();
+        return name+eastSeaFinishInfo(this).prompt+" · 众剑合击";
+      }
+      if(this.northSeaKind && this.attackCaster?.hp<=18){
+        if(!this.northSeaFinishReady)return "等待终劫势成，再发「集火」收尾";
+        if(active)active.contributions++;
+        this.beginFinisher();
+        return name+northSeaFinishInfo(this).prompt+" · 众剑合击";
+      }
       if (this.time < this.focusAt) return "集火尚在调息"+missing;
       this.focusAt = this.time + 3;
       this.focusUntil = this.time + 2.5;
@@ -592,12 +630,22 @@ export class MangcangBattle {
     const caster=this.attackCaster;
     const coldStaggered=this.coldDrake && caster?.hp<=18;
     const baimanStaggered=this.baimanEncounter && caster?.hp<=18;
+    const eastSeaStaggered=Boolean(this.eastSeaKind) && caster?.hp<=18;
+    const northSeaStaggered=Boolean(this.northSeaKind) && caster?.hp<=18;
     if(coldStaggered && !this.liveCast && !this.warning){
       this.gatherColdLight();
       return;
     }
     if(baimanStaggered && !this.liveCast && !this.warning){
       this.gatherBaimanLock();
+      return;
+    }
+    if(eastSeaStaggered && !this.liveCast && !this.warning){
+      this.gatherEastSeaLock();
+      return;
+    }
+    if(northSeaStaggered && !this.liveCast && !this.warning){
+      this.gatherNorthSeaLock();
       return;
     }
     if(this.escort && !this.escort.crossed){
@@ -638,6 +686,14 @@ export class MangcangBattle {
     }
     if(baimanStaggered){
       this.gatherBaimanLock();
+      return;
+    }
+    if(eastSeaStaggered){
+      this.gatherEastSeaLock();
+      return;
+    }
+    if(northSeaStaggered){
+      this.gatherNorthSeaLock();
       return;
     }
     if (this.time>=this.nextStrike && this.foes.length) {
@@ -696,6 +752,8 @@ export class MangcangBattle {
       if (target.boss && target.hp<=18) {
         if(this.coldDrake)this.gatherColdLight();
         else if(this.baimanEncounter)this.gatherBaimanLock();
+        else if(this.eastSeaKind)this.gatherEastSeaLock();
+        else if(this.northSeaKind)this.gatherNorthSeaLock();
         else if(focus){
           if(this.liveCast)this.pendingFinisher=true;
           else this.beginFinisher();
